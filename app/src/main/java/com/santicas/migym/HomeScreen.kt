@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.santicas.migym.data.AppData
+import com.santicas.migym.data.Store
 import com.santicas.migym.data.monthlyProgress
 import com.santicas.migym.library.Exercise
 import java.time.LocalDate
@@ -14,7 +14,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun HomeScreen(data: AppData, byId: Map<String, Exercise>, today: LocalDate, onStart: () -> Unit) = Screen {
+fun HomeScreen(store: Store, byId: Map<String, Exercise>, today: LocalDate, onStart: () -> Unit) = Screen {
+    val data = store.data
     val weekday = today.dayOfWeek.value - 1
     val day = data.routine.days[weekday]
     val dates = data.logs.map { it.date }.toSet()
@@ -57,4 +58,5 @@ fun HomeScreen(data: AppData, byId: Map<String, Exercise>, today: LocalDate, onS
             Text("${dates.size}", color = Accent, fontWeight = FontWeight.Bold)
         }
     }
+    BackupPanel(store)
 }

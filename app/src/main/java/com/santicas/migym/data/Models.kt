@@ -1,7 +1,7 @@
 package com.santicas.migym.data
 
 /** Datos personales. Van aparte de la biblioteca y solo guardan el id de cada ejercicio. */
-data class Item(val uid: String, val exerciseId: String, val sets: Int = 4, val reps: Int = 10)
+data class Item(val uid: String, val exerciseId: String, val sets: Int = 4, val reps: Int = 10, val rest: Int = 90)
 data class Day(val name: String = "", val items: List<Item> = emptyList())
 data class Routine(val name: String, val days: List<Day> = List(7) { Day() }) // 0 = lunes
 

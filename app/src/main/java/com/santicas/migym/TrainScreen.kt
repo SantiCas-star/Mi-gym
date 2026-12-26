@@ -1,6 +1,8 @@
 package com.santicas.migym
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -10,6 +12,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -24,6 +28,7 @@ fun TrainScreen(
     store: Store, byId: Map<String, Exercise>, today: LocalDate, dayIndex: Int, onDay: (Int) -> Unit,
     startedKey: String, onStarted: (String) -> Unit,
     onSwap: (itemUid: String, current: Exercise) -> Unit, onDetail: (String) -> Unit,
+    onRest: (seconds: Int) -> Unit,
 ) {
     val data = store.data
     val date = today.toString()
@@ -91,17 +96,25 @@ fun TrainScreen(
         // Se parte de la serie anterior de hoy o, si no hay, de la vez pasada
         val start = data.logs.lastOrNull { it.date == date && it.exerciseId == exerciseId }
             ?: reference ?: data.logs.lastOrNull { it.exerciseId == exerciseId }
-        Register(
-            store, exercise, "serie $setNumber de ${current.sets}", start, current.reps,
-            onBack = { registering = false },
-        ) { weight, unit, reps ->
-            store.update { it.copy(logs = it.logs + SetLog(date, current.uid, exerciseId, weight, unit, reps)) }
-            registering = false
+        Entrance("register") {
+            Register(
+                store, exercise, "serie $setNumber de ${current.sets}", start, current.reps, current.rest,
+                onRestChange = { seconds ->
+                    store.updateDay(dayIndex) { d ->
+                        d.copy(items = d.items.map { if (it.uid == current.uid) it.copy(rest = seconds) else it })
+                    }
+                },
+                onBack = { registering = false },
+            ) { weight, unit, reps, rest ->
+                store.update { it.copy(logs = it.logs + SetLog(date, current.uid, exerciseId, weight, unit, reps)) }
+                registering = false
+                if (rest) onRest(current.rest)
+            }
         }
         return
     }
 
-    Screen {
+    Entrance(exerciseId) { Screen {
         Text("${dayTitle(day, byId)} · ejercicio ${day.items.indexOf(current) + 1} de ${day.items.size}", color = Accent)
         Text(exercise.name, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
         // Alterna inicio y final para mostrar el movimiento
@@ -112,10 +125,9 @@ fun TrainScreen(
                 frame = (frame + 1) % exercise.frames.size
             }
         }
-        AssetImage(
-            exercise.frames[frame % exercise.frames.size].path, exercise.name,
-            Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(18.dp)), fit = true,
-        )
+        Crossfade(exercise.frames[frame % exercise.frames.size].path, animationSpec = tween(500), label = "move") { path ->
+            AssetImage(path, exercise.name, Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(18.dp)), fit = true)
+        }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             Text("Serie $setNumber de ${current.sets}", fontWeight = FontWeight.Bold)
             Text("Meta: ${current.reps} reps", fontWeight = FontWeight.Bold)
@@ -138,7 +150,7 @@ fun TrainScreen(
         if (data.logs.any { it.date == date }) {
             TextButton({ undoLast(store, date) }, Modifier.fillMaxWidth()) { Text("Borrar la última serie") }
         }
-    }
+    } }
 }
 
 private fun undoLast(store: Store, date: String) = store.update { d ->
@@ -148,14 +160,19 @@ private fun undoLast(store: Store, date: String) = store.update { d ->
 
 @Composable
 private fun Register(
-    store: Store, exercise: Exercise, subtitle: String, start: SetLog?, targetReps: Int,
-    onBack: () -> Unit, onSave: (Double, String, Int) -> Unit,
+    store: Store, exercise: Exercise, subtitle: String, start: SetLog?, targetReps: Int, rest: Int,
+    onRestChange: (Int) -> Unit, onBack: () -> Unit, onSave: (Double, String, Int, Boolean) -> Unit,
 ) = Screen {
     val units = weightSteps.keys.toList()
     var unit by rememberSaveable { mutableStateOf(start?.unit ?: "kg") }
     var weight by rememberSaveable { mutableDoubleStateOf(start?.weight ?: 0.0) }
     var reps by rememberSaveable { mutableIntStateOf(start?.reps ?: targetReps) }
     var typing by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    fun save(withRest: Boolean) {
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        onSave(weight, unit, reps, withRest)
+    }
     val step = weightSteps.getValue(unit)
 
     TextButton(onBack) { Text("← Volver") }
@@ -173,7 +190,16 @@ private fun Register(
             store.update { it.copy(assisted = it.assisted + (exercise.id to on)) }
         })
     }
-    MainButton("Guardar y seguir") { onSave(weight, unit, reps) }
+    Stepper(
+        "Descanso", if (rest == 0) "No" else formatTime(rest),
+        { onRestChange(maxOf(0, rest - 15)) }, { onRestChange(minOf(900, rest + 15)) },
+    )
+    if (rest > 0) {
+        MainButton("Guardar y descansar") { save(true) }
+        TextButton({ save(false) }, Modifier.fillMaxWidth()) { Text("Guardar sin descanso") }
+    } else {
+        MainButton("Guardar y seguir") { save(false) }
+    }
 
     if (typing) {
         var text by remember { mutableStateOf("") }

@@ -4,3 +4,4 @@ local.properties
 # La biblioteca se genera al compilar (ver tools/)
 app/src/main/assets/library/
 __pycache__/
+app/src/main/res/font/

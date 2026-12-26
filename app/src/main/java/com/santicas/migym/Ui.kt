@@ -1,13 +1,23 @@
 package com.santicas.migym
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +43,37 @@ val GymColors = darkColorScheme(
     surfaceContainer = CardColor, surfaceContainerHigh = CardColor, outline = Color(0xFF404040),
 )
 
+@OptIn(ExperimentalTextApi::class)
+private val Manrope = FontFamily(
+    listOf(400, 500, 600, 700, 800).map {
+        Font(R.font.manrope, FontWeight(it), variationSettings = FontVariation.Settings(FontVariation.weight(it)))
+    },
+)
+
+val GymTypography = Typography().run {
+    fun TextStyle.m() = copy(fontFamily = Manrope)
+    Typography(
+        displayLarge.m(), displayMedium.m(), displaySmall.m(), headlineLarge.m(), headlineMedium.m(),
+        headlineSmall.m(), titleLarge.m(), titleMedium.m(), titleSmall.m(), bodyLarge.m(), bodyMedium.m(),
+        bodySmall.m(), labelLarge.m(), labelMedium.m(), labelSmall.m(),
+    )
+}
+
+@Composable
+fun Modifier.pressScale(source: MutableInteractionSource): Modifier {
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.94f else 1f, spring(stiffness = Spring.StiffnessMedium), label = "press")
+    return graphicsLayer { scaleX = scale; scaleY = scale }
+}
+
+/** El contenido entra deslizándose cada vez que cambia [key]. */
+@Composable
+fun Entrance(key: Any, content: @Composable () -> Unit) = key(key) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
+    Box(Modifier.graphicsLayer { alpha = progress.value; translationX = (1f - progress.value) * 120f }) { content() }
+}
+
 @Composable
 fun Screen(content: @Composable ColumnScope.() -> Unit) = Column(
     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -51,22 +92,27 @@ fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> 
 fun Title(text: String) = Text(text, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
 
 @Composable
-fun MainButton(text: String, onClick: () -> Unit) = Button(
-    onClick, Modifier.fillMaxWidth().height(58.dp), shape = RoundedCornerShape(16.dp),
-    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF0A0A0A)),
-) { Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+fun MainButton(text: String, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    Button(
+        onClick, Modifier.fillMaxWidth().height(58.dp).pressScale(source), shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF0A0A0A)),
+        interactionSource = source,
+    ) { Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+}
 
 /** Fila de opciones de igual ancho (rutinas, días, unidades). */
 @Composable
 fun Choices(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) =
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         labels.forEachIndexed { i, label ->
+            val background by animateColorAsState(if (i == selected) Accent else Line, label = "choice")
             Text(
                 label, textAlign = TextAlign.Center, maxLines = 1,
                 color = if (i == selected) Color(0xFF0A0A0A) else Color(0xFFF5F5F5),
                 fontWeight = if (i == selected) FontWeight.Bold else FontWeight.Normal,
                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                    .background(if (i == selected) Accent else Line)
+                    .background(background)
                     .clickable { onSelect(i) }.padding(vertical = 14.dp),
             )
         }
@@ -85,10 +131,13 @@ fun Stepper(label: String, value: String, onLess: () -> Unit, onMore: () -> Unit
     }
 
 @Composable
-private fun StepButton(text: String, onClick: () -> Unit) = FilledTonalButton(
-    onClick, Modifier.size(64.dp), shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(0.dp),
+fun StepButton(text: String, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    FilledTonalButton(
+    onClick, Modifier.size(64.dp).pressScale(source), interactionSource = source, shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(0.dp),
     colors = ButtonDefaults.filledTonalButtonColors(containerColor = Line, contentColor = Color(0xFFF5F5F5)),
 ) { Text(text, fontSize = 30.sp) }
+}
 
 val dayNames = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
 
