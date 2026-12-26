@@ -13,7 +13,7 @@ out = here.parent / "app/src/main/assets/library"
 def table(name, sep):
     return dict(l.split(sep, 1) for l in (here / name).read_text("utf-8").splitlines() if l)
 
-names, notes, manual = table("nombres.tsv", "|"), table("notas.tsv", "|"), table("equivalencias.tsv", "\t")
+names, manual = table("nombres.tsv", "|"), table("equivalencias.tsv", "\t")
 
 def norm(s):
     return re.sub("[^a-z]", "", s.lower()).rstrip("s")
@@ -33,20 +33,9 @@ def match(x):
             return rep_name[norm(name)]
 
 items = []
-variants = []
-for v in data["variants"]:
-    x = dict(base[v["imageOf"]])
-    for key in ("id", "name", "equipment", "muscles"):
-        if key in v:
-            x[key] = v[key]
-    x["aliases"] = []
-    variants.append((x, v))
-
-for x, variant in [(x, None) for x in data["exercises"]] + variants:
-    # Una variante con diferencias no hereda las instrucciones del ejercicio base
+# Las variantes de OEI reutilizan imágenes, así que no se incluyen
+for x in data["exercises"]:
     source = match(x)
-    if source is None and variant and "difference" not in variant:
-        source = match(base[variant["imageOf"]])
     muscles = x["muscles"]
     items.append({
         "id": x["id"],
@@ -59,7 +48,6 @@ for x, variant in [(x, None) for x in data["exercises"]] + variants:
         "equipment": x["equipment"],
         "primary": muscles["primary"] + muscles.get("alsoTargets", []),
         "secondary": muscles["secondary"],
-        "note": notes.get(x["id"], ""),
         "frames": [{"type": f, "path": x["images"][f]} for f in x["frames"]],
         "width": x["width"],
         "height": x["height"],

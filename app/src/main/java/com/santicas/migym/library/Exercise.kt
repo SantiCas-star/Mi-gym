@@ -19,7 +19,6 @@ data class Exercise(
     val equipment: List<String>,
     val primaryMuscles: List<String>,
     val secondaryMuscles: List<String>,
-    val note: String,
     val frames: List<Frame>,
     val aspectRatio: Float,
     val description: String,
@@ -59,7 +58,6 @@ fun loadExercises(context: Context): List<Exercise> {
             equipment = o.strings("equipment").ifEmpty { listOf("none") },
             primaryMuscles = o.strings("primary"),
             secondaryMuscles = o.strings("secondary"),
-            note = o.optString("note"),
             frames = List(frames.length()) {
                 val frame = frames.getJSONObject(it)
                 Frame(frame.getString("type"), "library/" + frame.getString("path"))

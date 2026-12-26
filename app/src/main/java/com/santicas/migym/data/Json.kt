@@ -52,5 +52,5 @@ fun fromJson(text: String): AppData {
     )
     require(data.active in data.routines.indices && data.routines.all { it.days.size == 7 })
     require(data.logs.all { it.unit in weightSteps })
-    return data
+    return data.mergeDuplicates()
 }

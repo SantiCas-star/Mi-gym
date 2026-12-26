@@ -123,7 +123,6 @@ fun Detail(e: Exercise, onPick: ((String) -> Unit)?, onBack: () -> Unit) {
         Text(e.nameEn, style = MaterialTheme.typography.bodyMedium)
         if (onPick != null) MainButton("Elegir este ejercicio") { onPick(e.id) }
         Frames(e)
-        if (e.note.isNotBlank()) Text("Variante: ${e.note} Las imágenes muestran el ejercicio base.")
         Text("Equipo: ${e.equipment.joinToString { equipmentLabels.label(it) }}")
         Text("Principales: ${e.primaryMuscles.joinToString { muscleLabels.label(it) }}")
         if (e.secondaryMuscles.isNotEmpty()) {

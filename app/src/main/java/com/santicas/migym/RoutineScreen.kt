@@ -62,7 +62,6 @@ fun RoutineScreen(
                     Text("${dayNames[dayIndex]} · ${dayTitle(day, byId)}", Modifier.weight(1f), fontWeight = FontWeight.Bold)
                     TextButton({ renaming = true }) { Text("Cambiar nombre") }
                 }
-                if (items.size > 1) Text("Mantén presionado un ejercicio para moverlo.", color = Muted)
             }
         }
         itemsIndexed(items, key = { _, item -> item.uid }) { index, item ->
