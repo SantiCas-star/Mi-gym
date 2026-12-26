@@ -10,6 +10,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
@@ -20,8 +22,11 @@ private val cache = object : LruCache<String, ImageBitmap>(32 * 1024) {
     override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4 / 1024
 }
 
+// Ilustraciones en blanco y negro
+private val gray = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+
 @Composable
-fun AssetImage(path: String, description: String?, modifier: Modifier = Modifier, sample: Int = 1) {
+fun AssetImage(path: String, description: String?, modifier: Modifier = Modifier, sample: Int = 1, fit: Boolean = false) {
     val context = LocalContext.current
     val key = "$path@$sample"
     val bitmap by produceState(cache.get(key), key) {
@@ -31,5 +36,5 @@ fun AssetImage(path: String, description: String?, modifier: Modifier = Modifier
                 ?.asImageBitmap()?.also { cache.put(key, it) }
         }
     }
-    Box(modifier) { bitmap?.let { Image(it, description, Modifier.matchParentSize(), contentScale = ContentScale.Crop) } }
+    Box(modifier) { bitmap?.let { Image(it, description, Modifier.matchParentSize(), contentScale = if (fit) ContentScale.Fit else ContentScale.Crop, colorFilter = gray) } }
 }

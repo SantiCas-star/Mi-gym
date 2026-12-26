@@ -16,32 +16,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.santicas.migym.library.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @Composable
-fun LibraryScreen() {
-    val context = LocalContext.current
-    val exercises by produceState<List<Exercise>?>(null) {
-        value = withContext(Dispatchers.IO) { loadExercises(context) }
-    }
+fun LibraryScreen(all: List<Exercise>, initialZone: String?, onPick: ((String) -> Unit)?, onClose: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
-    var zone by rememberSaveable { mutableStateOf<String?>(null) }
+    var zone by rememberSaveable { mutableStateOf(initialZone) }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
     var equipment by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
 
-    val all = exercises
-    if (all == null) {
-        Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-        return
-    }
     val words = normalize(query).split(" ").filter { it.isNotBlank() }
     val results = remember(all, query, zone, equipment, category) {
         all.filter { e ->
@@ -63,11 +51,13 @@ fun LibraryScreen() {
     val selected = all.firstOrNull { it.id == selectedId }
     if (selected != null) {
         BackHandler { selectedId = null }
-        Detail(selected) { selectedId = null }
+        Detail(selected, onPick) { selectedId = null }
         return
     }
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
+        TextButton(onClick = onClose) { Text("← Volver") }
+        if (onPick != null) Text("Toca un ejercicio y luego \"Elegir\"", color = Muted)
         OutlinedTextField(
             value = query, onValueChange = { query = it },
             label = { Text("Buscar ejercicio") }, singleLine = true,
@@ -123,7 +113,7 @@ private fun Filter(
 }
 
 @Composable
-private fun Detail(e: Exercise, onBack: () -> Unit) {
+fun Detail(e: Exercise, onPick: ((String) -> Unit)?, onBack: () -> Unit) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -131,6 +121,7 @@ private fun Detail(e: Exercise, onBack: () -> Unit) {
         TextButton(onClick = onBack) { Text("← Volver") }
         Text(e.name, style = MaterialTheme.typography.headlineSmall)
         Text(e.nameEn, style = MaterialTheme.typography.bodyMedium)
+        if (onPick != null) MainButton("Elegir este ejercicio") { onPick(e.id) }
         Frames(e)
         if (e.note.isNotBlank()) Text("Variante: ${e.note} Las imágenes muestran el ejercicio base.")
         Text("Equipo: ${e.equipment.joinToString { equipmentLabels.label(it) }}")

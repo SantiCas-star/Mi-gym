@@ -22,7 +22,7 @@ jobs:
           fetch /tmp/oei https://github.com/hitmanrepo/open-exercise-illustrations 2786aefa4b36a08faeca8114e0d1eb0af3ef6732
           fetch /tmp/repdb https://github.com/RepDB/exercise-dataset 240f80216db18050f19d9cd8402ca126476d2b96
           python3 tools/construir_biblioteca.py /tmp/oei /tmp/repdb
-      - run: gradle assembleDebug
+      - run: gradle testDebugUnitTest assembleDebug
       - name: Publicar APK
         env:
           GH_TOKEN: ${{ github.token }}

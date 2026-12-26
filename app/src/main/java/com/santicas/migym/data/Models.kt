@@ -1,0 +1,30 @@
+package com.santicas.migym.data
+
+/** Datos personales. Van aparte de la biblioteca y solo guardan el id de cada ejercicio. */
+data class Item(val uid: String, val exerciseId: String, val sets: Int = 4, val reps: Int = 10)
+data class Day(val name: String = "", val items: List<Item> = emptyList())
+data class Routine(val name: String, val days: List<Day> = List(7) { Day() }) // 0 = lunes
+
+data class SetLog(
+    val date: String, // AAAA-MM-DD
+    val itemUid: String,
+    val exerciseId: String,
+    val weight: Double,
+    val unit: String,
+    val reps: Int,
+)
+
+data class AppData(
+    val routines: List<Routine> = listOf(Routine("Rutina A"), Routine("Rutina B")),
+    val active: Int = 0,
+    val logs: List<SetLog> = emptyList(),
+    val swaps: Map<String, String> = emptyMap(), // "fecha|item" -> ejercicio usado ese día
+    val skipped: Set<String> = emptySet(), // "fecha|item"
+    val assisted: Map<String, Boolean> = emptyMap(), // ajuste manual por ejercicio
+) {
+    val routine get() = routines[active]
+
+    // En máquinas asistidas, más peso significa más ayuda
+    fun isAssisted(exerciseId: String) =
+        assisted[exerciseId] ?: (exerciseId in setOf("assisted-pull-up", "assisted-dip-machine"))
+}
