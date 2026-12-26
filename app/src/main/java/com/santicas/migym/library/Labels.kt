@@ -1,57 +1,53 @@
 package com.santicas.migym.library
 
-val bodyPartLabels = mapOf(
-    "chest" to "Pecho", "back" to "Espalda", "shoulders" to "Hombros",
-    "upper_arms" to "Brazos", "lower_arms" to "Antebrazos", "core" to "Abdomen y core",
-    "upper_legs" to "Muslos y glúteos", "lower_legs" to "Pantorrillas", "full_body" to "Cuerpo completo",
+val zoneLabels = mapOf(
+    "chest" to "Pecho", "back" to "Espalda", "shoulders" to "Hombros", "arms" to "Brazos",
+    "forearms" to "Antebrazos", "core" to "Abdomen y core", "legs" to "Muslos y glúteos",
+    "lower_legs" to "Pantorrillas", "neck" to "Cuello",
+)
+
+val muscleZones = mapOf(
+    "chest" to "chest", "lats" to "back", "back" to "back", "traps" to "back", "lower_back" to "back",
+    "shoulders" to "shoulders", "biceps" to "arms", "triceps" to "arms", "forearms" to "forearms",
+    "core" to "core", "obliques" to "core", "glutes" to "legs", "quads" to "legs",
+    "hamstrings" to "legs", "adductors" to "legs", "calves" to "lower_legs",
+    "tibialis" to "lower_legs", "neck" to "neck",
 )
 
 val muscleLabels = mapOf(
-    "abductors" to "Abductores", "adductors" to "Aductores", "anterior_deltoid" to "Deltoides anterior",
-    "biceps_brachii" to "Bíceps", "brachialis" to "Braquial", "brachioradialis" to "Braquiorradial",
-    "erector_spinae" to "Erectores espinales", "forearm_extensors" to "Extensores del antebrazo",
-    "forearm_flexors" to "Flexores del antebrazo", "forearms" to "Antebrazos",
-    "gastrocnemius" to "Gemelos", "gluteus_maximus" to "Glúteo mayor", "gluteus_medius" to "Glúteo medio",
-    "hamstrings" to "Isquiotibiales", "hip_flexors" to "Flexores de cadera",
-    "infraspinatus_teres_minor" to "Infraespinoso y redondo menor", "lateral_deltoid" to "Deltoides lateral",
-    "latissimus_dorsi" to "Dorsal ancho", "obliques" to "Oblicuos", "pectoralis_major" to "Pectoral mayor",
-    "posterior_deltoid" to "Deltoides posterior", "quadratus_lumborum" to "Cuadrado lumbar",
-    "quadriceps" to "Cuádriceps", "rectus_abdominis" to "Recto abdominal", "rhomboids" to "Romboides",
-    "serratus_anterior" to "Serrato anterior", "soleus" to "Sóleo", "supraspinatus" to "Supraespinoso",
-    "tibialis_anterior" to "Tibial anterior", "transverse_abdominis" to "Transverso abdominal",
-    "trapezius" to "Trapecio", "triceps_brachii" to "Tríceps",
+    "chest" to "Pectorales", "shoulders" to "Deltoides", "triceps" to "Tríceps", "biceps" to "Bíceps",
+    "forearms" to "Antebrazos", "lats" to "Dorsal ancho", "back" to "Espalda media y alta",
+    "traps" to "Trapecio", "lower_back" to "Zona lumbar", "core" to "Abdominales",
+    "obliques" to "Oblicuos", "glutes" to "Glúteos", "quads" to "Cuádriceps",
+    "hamstrings" to "Isquiotibiales", "calves" to "Gemelos", "tibialis" to "Tibial anterior",
+    "neck" to "Cuello", "adductors" to "Aductores",
 )
 
 val equipmentLabels = mapOf(
-    "none" to "Sin equipo", "ab_crunch_machine" to "Máquina de abdominales", "ab_wheel" to "Rueda abdominal",
-    "air_bike" to "Bicicleta de aire", "assisted_pullup_machine" to "Máquina de dominadas asistidas",
-    "back_extension_machine" to "Máquina de extensión lumbar", "barbell" to "Barra",
-    "battle_rope" to "Cuerdas de batalla", "bicep_curl_machine" to "Máquina de curl de bíceps",
-    "bicycle" to "Bicicleta", "bosu_ball" to "Bosu", "cable" to "Polea",
-    "chest_fly_machine" to "Máquina de aperturas", "chest_press_machine" to "Máquina de press de pecho",
-    "climbing_rope" to "Cuerda para trepar", "dip_machine" to "Máquina de fondos",
-    "dip_station" to "Paralelas", "donkey_calf_raise_machine" to "Máquina de gemelos tipo burro",
-    "dumbbell" to "Mancuernas", "elliptical" to "Elíptica", "ez_bar" to "Barra Z",
-    "flat_bench" to "Banco plano", "glute_ham_developer" to "Banco GHD", "hack_squat" to "Sentadilla hack",
-    "hip_abduction_machine" to "Máquina de abducción", "hip_adduction_machine" to "Máquina de aducción",
-    "hip_thrust_machine" to "Máquina de hip thrust", "jump_rope" to "Lazo para saltar",
-    "kettlebell" to "Pesa rusa", "lat_pulldown_machine" to "Máquina de jalón",
-    "leg_curl" to "Máquina de curl femoral", "leg_extension" to "Máquina de extensión de piernas",
-    "leg_press" to "Prensa de piernas", "loop_band" to "Banda circular", "medicine_ball" to "Balón medicinal",
-    "pec_deck" to "Pec deck", "plate_loaded_dip_machine" to "Máquina de fondos con discos",
-    "plate_loaded_lateral_raise_machine" to "Elevaciones laterales con discos", "plates" to "Discos",
-    "plyo_box" to "Cajón pliométrico", "preacher_curl_machine" to "Máquina de curl predicador",
-    "pull_up_bar" to "Barra de dominadas", "resistance_band" to "Banda de resistencia",
-    "reverse_fly_machine" to "Máquina de aperturas inversas", "rings" to "Anillas", "rower" to "Remo",
-    "sandbag" to "Saco de arena", "seated_calf_raise_machine" to "Máquina de gemelos sentado",
-    "seated_row_machine" to "Máquina de remo sentado", "shoulder_press_machine" to "Máquina de press de hombro",
-    "shrug_machine" to "Máquina de encogimientos", "ski_erg" to "SkiErg", "slam_ball" to "Balón de golpeo",
-    "sled" to "Trineo", "smith_machine" to "Máquina Smith", "stability_ball" to "Pelota suiza",
-    "stair_climber" to "Escaladora", "standing_calf_raise_machine" to "Máquina de gemelos de pie",
-    "stationary_bike" to "Bicicleta estática", "suspension_trainer" to "Cintas de suspensión (TRX)",
-    "trap_bar" to "Barra hexagonal", "treadmill" to "Caminadora",
-    "tricep_extension_machine" to "Máquina de tríceps", "wall_ball" to "Wall ball",
-    "wrist_roller" to "Rodillo de muñeca",
+    "none" to "Sin equipo", "ab-wheel" to "Rueda abdominal", "anchor" to "Anclaje para los pies",
+    "backpack" to "Morral", "band" to "Banda de resistencia", "barbell" to "Barra",
+    "battle-ropes" to "Cuerdas de batalla", "bench" to "Banco", "cable" to "Polea",
+    "captains-chair" to "Silla romana con respaldo", "cardio-machine" to "Máquina de cardio",
+    "decline-bench" to "Banco declinado", "doorway" to "Marco de puerta", "dumbbell" to "Mancuernas",
+    "ez-bar" to "Barra Z", "foam-roller" to "Rodillo de espuma", "glute-ham-developer" to "Banco GHD",
+    "incline-bench" to "Banco inclinado", "jump-rope" to "Lazo para saltar", "kettlebell" to "Pesa rusa",
+    "landmine" to "Landmine", "machine" to "Máquina", "medicine-ball" to "Balón medicinal",
+    "mini-band" to "Mini banda", "parallel-bars" to "Paralelas", "parallettes" to "Paralelas bajas",
+    "plate" to "Disco", "plyo-box" to "Cajón pliométrico", "post" to "Poste firme",
+    "preacher-bench" to "Banco predicador", "pull-up-bar" to "Barra de dominadas",
+    "roman-chair" to "Banco romano", "smith-machine" to "Máquina Smith", "squat-rack" to "Rack de sentadillas",
+    "stability-ball" to "Pelota suiza", "step" to "Escalón", "suspension-trainer" to "TRX",
+    "table" to "Mesa firme", "towel" to "Toalla", "trap-bar" to "Barra hexagonal", "wall" to "Pared",
+    "wrist-roller" to "Rodillo de muñeca",
 )
 
-fun Map<String, String>.label(key: String): String = this[key] ?: key.replace('_', ' ')
+val categoryLabels = mapOf(
+    "compound" to "Compuesto", "isolation" to "Aislamiento", "conditioning" to "Acondicionamiento",
+    "mobility" to "Movilidad", "stretch" to "Estiramiento",
+)
+
+val levelLabels = mapOf("beginner" to "Principiante", "intermediate" to "Intermedio", "advanced" to "Avanzado")
+
+val frameLabels = mapOf("start" to "Inicio", "mid" to "Medio", "end" to "Final", "hold" to "Posición")
+
+fun Map<String, String>.label(key: String): String = this[key] ?: key.replace('-', ' ')

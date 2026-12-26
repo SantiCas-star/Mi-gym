@@ -14,15 +14,14 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
-      - name: Descargar la biblioteca RepDB (versión fija)
+      - name: Preparar la biblioteca de ejercicios (versiones fijas)
         run: |
-          git init -q /tmp/repdb && cd /tmp/repdb
-          git fetch -q --depth 1 https://github.com/RepDB/exercise-dataset 240f80216db18050f19d9cd8402ca126476d2b96
-          git checkout -q FETCH_HEAD
-          dest="$GITHUB_WORKSPACE/app/src/main/assets/repdb"
-          mkdir -p "$dest/images"
-          cp exercises.json "$dest/"
-          cp -r images/flat "$dest/images/"
+          fetch() {
+            git init -q "$1" && git -C "$1" fetch -q --depth 1 "$2" "$3" && git -C "$1" checkout -q FETCH_HEAD
+          }
+          fetch /tmp/oei https://github.com/hitmanrepo/open-exercise-illustrations 2786aefa4b36a08faeca8114e0d1eb0af3ef6732
+          fetch /tmp/repdb https://github.com/RepDB/exercise-dataset 240f80216db18050f19d9cd8402ca126476d2b96
+          python3 tools/construir_biblioteca.py /tmp/oei /tmp/repdb
       - run: gradle assembleDebug
       - name: Publicar APK
         env:

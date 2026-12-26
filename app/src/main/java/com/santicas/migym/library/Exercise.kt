@@ -6,23 +6,36 @@ import org.json.JSONObject
 import java.text.Normalizer
 
 /** Biblioteca de solo lectura. Las rutinas y registros irán aparte y solo guardarán el [id]. */
+data class Frame(val type: String, val path: String)
+
 data class Exercise(
     val id: String,
     val name: String,
+    val nameEn: String,
+    val aliases: List<String>,
+    val category: String,
+    val level: String,
+    val unilateral: Boolean,
+    val equipment: List<String>,
+    val primaryMuscles: List<String>,
+    val secondaryMuscles: List<String>,
+    val note: String,
+    val frames: List<Frame>,
+    val aspectRatio: Float,
     val description: String,
     val instructions: List<String>,
     val tips: List<String>,
-    val bodyPart: String,
-    val equipment: String,
-    val primaryMuscles: List<String>,
-    val secondaryMuscles: List<String>,
-    val images: List<String>,
 ) {
-    val searchKey = normalize(name)
+    val zones: Set<String> = primaryMuscles.mapNotNull { muscleZones[it] }.toSet()
+
+    // Se puede buscar en español, en inglés o por otros nombres
+    val searchKey = normalize((listOf(name, nameEn) + aliases).joinToString(" | "))
 }
 
 fun normalize(text: String): String =
-    Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+    Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+        .replace('-', ' ')
 
 private fun JSONObject.strings(key: String): List<String> {
     val array: JSONArray = optJSONArray(key) ?: return emptyList()
@@ -30,24 +43,31 @@ private fun JSONObject.strings(key: String): List<String> {
 }
 
 fun loadExercises(context: Context): List<Exercise> {
-    val text = context.assets.open("repdb/exercises.json").bufferedReader().use { it.readText() }
-    val array = JSONObject(text).getJSONArray("exercises")
+    val text = context.assets.open("library/exercises.json").bufferedReader().use { it.readText() }
+    val array = JSONArray(text)
     return List(array.length()) { index ->
         val o = array.getJSONObject(index)
-        val flat = o.getJSONObject("images").getJSONObject("flat")
+        val frames = o.getJSONArray("frames")
         Exercise(
             id = o.getString("id"),
-            name = o.getString("name_es"),
-            description = o.optString("description_es"),
-            instructions = o.strings("instructions_es"),
-            tips = o.strings("tips_es"),
-            bodyPart = o.getString("body_part"),
-            equipment = o.optString("equipment", "none").ifBlank { "none" },
-            primaryMuscles = o.strings("primary_muscles"),
-            secondaryMuscles = o.strings("secondary_muscles"),
-            images = listOf("start", "peak", "main").mapNotNull { key ->
-                flat.optString(key).ifBlank { null }?.let { "repdb/$it" }
+            name = o.getString("name"),
+            nameEn = o.getString("nameEn"),
+            aliases = o.strings("aliases"),
+            category = o.getString("category"),
+            level = o.getString("level"),
+            unilateral = o.getBoolean("unilateral"),
+            equipment = o.strings("equipment").ifEmpty { listOf("none") },
+            primaryMuscles = o.strings("primary"),
+            secondaryMuscles = o.strings("secondary"),
+            note = o.optString("note"),
+            frames = List(frames.length()) {
+                val frame = frames.getJSONObject(it)
+                Frame(frame.getString("type"), "library/" + frame.getString("path"))
             },
+            aspectRatio = o.getInt("width").toFloat() / o.getInt("height"),
+            description = o.optString("description"),
+            instructions = o.strings("instructions"),
+            tips = o.strings("tips"),
         )
-    }.sortedBy { it.searchKey }
+    }.sortedBy { normalize(it.name) }
 }

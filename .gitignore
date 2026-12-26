@@ -1,5 +1,6 @@
 .gradle/
 build/
 local.properties
-# La biblioteca se descarga de RepDB al compilar (no se vuelve a publicar)
-app/src/main/assets/repdb/
+# La biblioteca se genera al compilar (ver tools/)
+app/src/main/assets/library/
+__pycache__/

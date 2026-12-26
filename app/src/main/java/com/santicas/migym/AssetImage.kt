@@ -10,11 +10,15 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val cache = LruCache<String, ImageBitmap>(60)
+// Límite por memoria (32 MB), no por número de imágenes
+private val cache = object : LruCache<String, ImageBitmap>(32 * 1024) {
+    override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4 / 1024
+}
 
 @Composable
 fun AssetImage(path: String, description: String?, modifier: Modifier = Modifier, sample: Int = 1) {
@@ -27,5 +31,5 @@ fun AssetImage(path: String, description: String?, modifier: Modifier = Modifier
                 ?.asImageBitmap()?.also { cache.put(key, it) }
         }
     }
-    Box(modifier) { bitmap?.let { Image(it, description, Modifier.matchParentSize()) } }
+    Box(modifier) { bitmap?.let { Image(it, description, Modifier.matchParentSize(), contentScale = ContentScale.Crop) } }
 }
