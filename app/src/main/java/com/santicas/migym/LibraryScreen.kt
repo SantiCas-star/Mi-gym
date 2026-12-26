@@ -173,5 +173,8 @@ private fun Credit() {
         TextButton(onClick = { uri.openUri("https://repdb.co") }) {
             Text("Exercise data by RepDB (repdb.co)")
         }
+        TextButton(onClick = { uri.openUri("https://github.com/HichamELBSI/react-native-body-highlighter") }) {
+            Text("Figura muscular: react-native-body-highlighter (MIT)")
+        }
     }
 }

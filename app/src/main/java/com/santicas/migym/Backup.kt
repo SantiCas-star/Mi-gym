@@ -7,9 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.santicas.migym.data.AppData
 import com.santicas.migym.data.Store
 import com.santicas.migym.data.fromJson
@@ -17,7 +18,7 @@ import com.santicas.migym.data.toJson
 import java.time.LocalDate
 
 @Composable
-fun BackupPanel(store: Store) {
+fun BackupRow(store: Store) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("copia", Context.MODE_PRIVATE) }
     var lastDate by remember { mutableStateOf(prefs.getString("fecha", null)) }
@@ -41,13 +42,11 @@ fun BackupPanel(store: Store) {
             .onFailure { toast("Ese archivo no es una copia de Mi Gym") }
     }
 
-    Panel {
-        Text("Copia de seguridad", fontWeight = FontWeight.SemiBold)
-        Text(lastDate?.let { "Última copia: $it" } ?: "Aún no has guardado ninguna.", color = Muted)
-        Row(Modifier.fillMaxWidth()) {
-            TextButton({ save.launch("mi-gym-${LocalDate.now()}.json") }) { Text("Guardar copia") }
-            TextButton({ open.launch(arrayOf("*/*")) }) { Text("Restaurar") }
-        }
+    // Discreta, al final de Inicio
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text("Copia · ${lastDate ?: "nunca"}", Modifier.weight(1f), color = Muted, fontSize = 13.sp)
+        TextButton({ save.launch("mi-gym-${LocalDate.now()}.json") }) { Text("Guardar") }
+        TextButton({ open.launch(arrayOf("*/*")) }) { Text("Restaurar") }
     }
 
     toRestore?.let { data ->
