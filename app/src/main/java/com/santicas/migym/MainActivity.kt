@@ -54,6 +54,7 @@ private fun App(store: Store) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var routineDay by rememberSaveable { mutableIntStateOf(LocalDate.now().dayOfWeek.value - 1) }
     var trainDay by rememberSaveable(today.toString()) { mutableIntStateOf(today.dayOfWeek.value - 1) }
+    var started by rememberSaveable { mutableStateOf("") }
     // "" = cerrada, "browse" = ver, "add" = agregar, "swap:<item>" = cambiar
     var library by rememberSaveable { mutableStateOf("") }
     var libraryZone by rememberSaveable { mutableStateOf<String?>(null) }
@@ -99,6 +100,7 @@ private fun App(store: Store) {
                 )
                 else -> TrainScreen(
                     store, byId, today, trainDay, { trainDay = it },
+                    started, { started = it },
                     onSwap = { uid, current -> libraryZone = current.zones.firstOrNull(); library = "swap:$uid" },
                     onDetail = { detail = it },
                 )

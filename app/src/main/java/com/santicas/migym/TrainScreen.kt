@@ -22,12 +22,14 @@ import java.time.LocalDate
 @Composable
 fun TrainScreen(
     store: Store, byId: Map<String, Exercise>, today: LocalDate, dayIndex: Int, onDay: (Int) -> Unit,
+    startedKey: String, onStarted: (String) -> Unit,
     onSwap: (itemUid: String, current: Exercise) -> Unit, onDetail: (String) -> Unit,
 ) {
     val data = store.data
     val date = today.toString()
     val day = data.routine.days[dayIndex]
-    var started by rememberSaveable(date, dayIndex, data.active) { mutableStateOf(false) }
+    val sessionKey = "$date|$dayIndex|${data.active}"
+    val started = startedKey == sessionKey
     var registering by rememberSaveable { mutableStateOf(false) }
 
     fun done(item: Item) = data.logs.count { it.date == date && it.itemUid == item.uid }
@@ -46,7 +48,7 @@ fun TrainScreen(
                     Text("${dayTitle(day, byId)} · ${day.items.size} ejercicios", fontWeight = FontWeight.Bold)
                     day.items.forEach { Text("${byId[it.exerciseId]?.name} · ${it.sets} × ${it.reps}", color = Muted) }
                 }
-                MainButton("Empezar") { started = true }
+                MainButton("Empezar") { onStarted(sessionKey) }
             }
         }
         return
