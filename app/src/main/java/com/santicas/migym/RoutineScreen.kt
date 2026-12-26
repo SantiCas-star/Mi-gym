@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -82,7 +83,9 @@ fun RoutineScreen(
                             "${item.sets} series × ${item.reps} reps · ${if (item.rest == 0) "sin descanso" else formatTime(item.rest)}",
                             Modifier.weight(1f), color = Muted,
                         )
-                        TextButton({ editing = item }) { Text("Editar") }
+                        IconButton({ editing = item }) {
+                            Icon(painterResource(R.drawable.ic_edit), "Editar", Modifier.size(20.dp), tint = Accent)
+                        }
                     }
                 }
             }

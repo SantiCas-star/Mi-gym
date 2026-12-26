@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_today">Lo que toca hoy, con botón para empezar</string>
+    <string name="widget_week">Tu semana y lo que toca hoy</string>
+    <string name="widget_muscles">Músculos entrenados en los últimos 7 días</string>
+</resources>

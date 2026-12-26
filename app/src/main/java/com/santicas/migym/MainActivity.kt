@@ -1,5 +1,6 @@
 package com.santicas.migym
 
+import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.SystemClock
 import android.os.Bundle
@@ -38,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.santicas.migym.data.Item
 import com.santicas.migym.data.Store
+import com.santicas.migym.data.widgetState
+import com.santicas.migym.widget.EXTRA_TAB
+import com.santicas.migym.widget.refreshWidgets
 import com.santicas.migym.library.Exercise
 import com.santicas.migym.library.loadExercises
 import kotlinx.coroutines.Dispatchers
@@ -47,19 +51,39 @@ import java.time.LocalDate
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
+    // Pestaña pedida desde un widget
+    private var requested by mutableStateOf<Int?>(null)
+
+    private fun readTab(intent: Intent) {
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 && intent.hasExtra(EXTRA_TAB)) {
+            requested = intent.getIntExtra(EXTRA_TAB, 0)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readTab(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        refreshWidgets(applicationContext)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         val store = Store(applicationContext)
+        if (savedInstanceState == null) readTab(intent)
         setContent {
-            MaterialTheme(colorScheme = GymColors, typography = GymTypography) { Surface(Modifier.fillMaxSize()) { App(store) } }
+            MaterialTheme(colorScheme = GymColors, typography = GymTypography) { Surface(Modifier.fillMaxSize()) { App(store, requested) { requested = null } } }
         }
     }
 }
 
 @Composable
-private fun App(store: Store) {
+private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
     val context = LocalContext.current
     val loaded by produceState<List<Exercise>?>(null) {
         value = withContext(Dispatchers.IO) { loadExercises(context) }
@@ -97,6 +121,20 @@ private fun App(store: Store) {
         screens.removeState("library")
         libraryZone = zone
         library = mode
+    }
+
+    LaunchedEffect(requested) {
+        val tab = requested ?: return@LaunchedEffect
+        detail = null
+        library = ""
+        if (tab == 2) {
+            // El play del widget entra directo al entrenamiento de hoy
+            val now = LocalDate.now()
+            trainDay = widgetState(store.data, now).dayIndex
+            started = "$now|$trainDay|${store.data.active}"
+        }
+        pager.scrollToPage(tab)
+        onRequestDone()
     }
 
     val route = when {

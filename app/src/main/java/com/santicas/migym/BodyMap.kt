@@ -22,7 +22,7 @@ import org.json.JSONObject
 val MuscleScale = listOf(0xFF2E2E2E, 0xFF3D4C5B, 0xFF607890, 0xFF8FA9C2, 0xFFD6E6F5).map { Color(it) }
 
 // Nombre de la zona en la figura -> músculos de la biblioteca
-private val bodyMuscles = mapOf(
+internal val bodyMuscles = mapOf(
     "chest" to listOf("chest"), "deltoids" to listOf("shoulders"), "triceps" to listOf("triceps"),
     "biceps" to listOf("biceps"), "forearm" to listOf("forearms"), "upper-back" to listOf("lats", "back"),
     "trapezius" to listOf("traps"), "lower-back" to listOf("lower_back"), "abs" to listOf("core"),
@@ -31,11 +31,11 @@ private val bodyMuscles = mapOf(
     "neck" to listOf("neck"), "adductors" to listOf("adductors"),
 )
 
-private class Half(val outline: Path, val parts: List<Pair<String, Path>>)
+internal class Half(val outline: Path, val parts: List<Pair<String, Path>>)
 
 private var cached: List<Half>? = null
 
-private fun loadBody(context: Context): List<Half> = cached ?: run {
+internal fun loadBody(context: Context): List<Half> = cached ?: run {
     val json = JSONObject(context.assets.open("body.json").bufferedReader().use { it.readText() })
     fun path(d: String) = PathParser().parsePathString(d).toPath()
     listOf("front", "back").map { side ->

@@ -1,0 +1,11 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ViewFlipper android:layout_width="match_parent" android:layout_height="match_parent"
+        android:autoStart="true" android:flipInterval="4500"
+        android:inAnimation="@android:anim/fade_in" android:outAnimation="@android:anim/fade_out">
+        <ImageView android:id="@+id/first" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:importantForAccessibility="no" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/second" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:importantForAccessibility="no" android:scaleType="fitCenter" />
+    </ViewFlipper>
+</FrameLayout>
