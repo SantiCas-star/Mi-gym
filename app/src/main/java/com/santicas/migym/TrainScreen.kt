@@ -12,6 +12,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -28,7 +31,7 @@ fun TrainScreen(
     store: Store, byId: Map<String, Exercise>, today: LocalDate, dayIndex: Int, onDay: (Int) -> Unit,
     startedKey: String, onStarted: (String) -> Unit,
     onSwap: (itemUid: String, current: Exercise) -> Unit, onDetail: (String) -> Unit,
-    onRest: (seconds: Int) -> Unit,
+    visible: Boolean, onRest: (seconds: Int) -> Unit,
 ) {
     val data = store.data
     val date = today.toString()
@@ -114,44 +117,63 @@ fun TrainScreen(
         return
     }
 
-    Entrance(exerciseId) { Screen {
-        Text("${dayTitle(day, byId)} · ejercicio ${day.items.indexOf(current) + 1} de ${day.items.size}", color = Accent)
-        Text(exercise.name, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
-        // Alterna inicio y final para mostrar el movimiento
-        var frame by remember(exerciseId) { mutableIntStateOf(0) }
-        LaunchedEffect(exerciseId) {
-            while (true) {
-                delay(1200)
-                frame = (frame + 1) % exercise.frames.size
+    val context = LocalContext.current
+    Entrance(exerciseId) {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column {
+                Text("${dayTitle(day, byId)} · ejercicio ${day.items.indexOf(current) + 1} de ${day.items.size}",
+                    color = Accent, fontSize = 13.sp)
+                Text(exercise.name, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            // Alterna inicio y final para mostrar el movimiento, solo si la pestaña está visible
+            var frame by remember(exerciseId) { mutableIntStateOf(0) }
+            LaunchedEffect(exerciseId, visible) {
+                preload(context, exercise.frames.map { it.path })
+                while (visible) {
+                    delay(1400)
+                    frame = (frame + 1) % exercise.frames.size
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
+                Crossfade(
+                    exercise.frames[frame % exercise.frames.size].path,
+                    Modifier.aspectRatio(exercise.aspectRatio).clip(RoundedCornerShape(18.dp)),
+                    animationSpec = tween(600), label = "move",
+                ) { path -> AssetImage(path, exercise.name, Modifier.fillMaxSize(), fit = true) }
+            }
+            Panel {
+                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                    Stat("Serie", "$setNumber de ${current.sets}")
+                    Stat("Meta", "${current.reps} reps")
+                    Stat("La vez pasada", reference?.let { "${formatWeight(it.weight)} ${it.unit} × ${it.reps}" } ?: "—", Accent)
+                }
+            }
+            MainButton("Terminé la serie") { registering = true }
+            Row(Modifier.fillMaxWidth()) {
+                SmallAction("Cambiar", done(current) == 0) { onSwap(current.uid, exercise) }
+                SmallAction("Saltar") { store.update { it.copy(skipped = it.skipped + key) } }
+                SmallAction("Cómo se hace") { onDetail(exerciseId) }
+                SmallAction("Deshacer", data.logs.any { it.date == date }) { undoLast(store, date) }
             }
         }
-        Crossfade(exercise.frames[frame % exercise.frames.size].path, animationSpec = tween(500), label = "move") { path ->
-            AssetImage(path, exercise.name, Modifier.fillMaxWidth().height(320.dp).clip(RoundedCornerShape(18.dp)), fit = true)
-        }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-            Text("Serie $setNumber de ${current.sets}", fontWeight = FontWeight.Bold)
-            Text("Meta: ${current.reps} reps", fontWeight = FontWeight.Bold)
-        }
-        Panel {
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                Text("La vez pasada", color = Muted)
-                Text(
-                    reference?.let { "${formatWeight(it.weight)} ${it.unit} × ${it.reps}" } ?: "Sin registro",
-                    color = Accent, fontWeight = FontWeight.Bold,
-                )
-            }
-        }
-        MainButton("Terminé la serie") { registering = true }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-            TextButton({ onSwap(current.uid, exercise) }, enabled = done(current) == 0) { Text("Cambiar ejercicio") }
-            TextButton({ store.update { it.copy(skipped = it.skipped + key) } }) { Text("Saltar") }
-            TextButton({ onDetail(exerciseId) }) { Text("Cómo se hace") }
-        }
-        if (data.logs.any { it.date == date }) {
-            TextButton({ undoLast(store, date) }, Modifier.fillMaxWidth()) { Text("Borrar la última serie") }
-        }
-    } }
+    }
 }
+
+@Composable
+private fun Stat(label: String, value: String, color: Color = Color.Unspecified) = Column {
+    Text(label, color = Muted, fontSize = 12.sp)
+    Text(value, color = color, fontWeight = FontWeight.Bold)
+}
+
+@Composable
+private fun RowScope.SmallAction(text: String, enabled: Boolean = true, onClick: () -> Unit) =
+    TextButton(onClick, Modifier.weight(1f), enabled = enabled, contentPadding = PaddingValues(0.dp)) {
+        Text(text, fontSize = 13.sp, maxLines = 1)
+    }
 
 private fun undoLast(store: Store, date: String) = store.update { d ->
     val index = d.logs.indexOfLast { it.date == date }

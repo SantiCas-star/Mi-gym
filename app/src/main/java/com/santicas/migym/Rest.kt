@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 
 fun formatTime(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
 
@@ -62,13 +61,14 @@ fun RestScreen(end: Long, total: Int, onAdd: () -> Unit, onSkip: () -> Unit, onF
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(end) {
         while (now < end) {
-            delay(100)
+            withFrameMillis {}
             now = SystemClock.elapsedRealtime()
         }
         onFinished()
     }
     BackHandler(onBack = onSkip)
-    val left = ((end - now + 999) / 1000).coerceAtLeast(0).toInt()
+    // Solo cambia una vez por segundo; el anillo se redibuja solo
+    val left by remember(end) { derivedStateOf { ((end - now + 999) / 1000).coerceAtLeast(0).toInt() } }
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),

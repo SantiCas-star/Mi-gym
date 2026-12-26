@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -139,7 +140,7 @@ private fun App(store: Store) {
                 }
                 else -> screens.SaveableStateProvider("main") {
                     Column(Modifier.fillMaxSize()) {
-                        HorizontalPager(pager, Modifier.weight(1f)) { page ->
+                        HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 2) { page ->
                             when (page) {
                                 0 -> HomeScreen(store, byId, today) { scope.launch { pager.animateScrollToPage(2) } }
                                 1 -> RoutineScreen(
@@ -151,6 +152,7 @@ private fun App(store: Store) {
                                     started, { started = it },
                                     onSwap = { uid, current -> openLibrary("swap:$uid", current.zones.firstOrNull()) },
                                     onDetail = { detail = it },
+                                    visible = pager.settledPage == 2,
                                     onRest = { seconds ->
                                         restTotal = seconds
                                         rest(SystemClock.elapsedRealtime() + seconds * 1000L)
@@ -158,7 +160,7 @@ private fun App(store: Store) {
                                 )
                             }
                         }
-                        BottomBar(pager.currentPage + pager.currentPageOffsetFraction, pager.currentPage) {
+                        BottomBar({ pager.currentPage + pager.currentPageOffsetFraction }, pager.currentPage) {
                             scope.launch { pager.animateScrollToPage(it, animationSpec = tween(350)) }
                         }
                     }
@@ -170,12 +172,12 @@ private fun App(store: Store) {
 
 /** Barra inferior con un indicador que sigue el dedo entre pestañas. */
 @Composable
-private fun BottomBar(position: Float, selected: Int, onSelect: (Int) -> Unit) {
+private fun BottomBar(position: () -> Float, selected: Int, onSelect: (Int) -> Unit) {
     val tabs = listOf("Inicio" to R.drawable.ic_home, "Mi rutina" to R.drawable.ic_list, "Entrenar" to R.drawable.ic_train)
     HorizontalDivider(color = Color(0xFF262626))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val width = maxWidth / tabs.size
-        Box(Modifier.offset(x = width * position + (width - 32.dp) / 2).size(32.dp, 3.dp).background(Accent, RoundedCornerShape(2.dp)))
+        Box(Modifier.offset { IntOffset((width * position() + (width - 32.dp) / 2).roundToPx(), 0) }.size(32.dp, 3.dp).background(Accent, RoundedCornerShape(2.dp)))
         Row {
             tabs.forEachIndexed { i, (label, icon) ->
                 val color by animateColorAsState(if (i == selected) Accent else Muted, label = "tab")

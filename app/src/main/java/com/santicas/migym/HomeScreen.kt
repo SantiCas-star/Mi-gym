@@ -3,6 +3,7 @@ package com.santicas.migym
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -18,7 +19,7 @@ fun HomeScreen(store: Store, byId: Map<String, Exercise>, today: LocalDate, onSt
     val data = store.data
     val weekday = today.dayOfWeek.value - 1
     val day = data.routine.days[weekday]
-    val dates = data.logs.map { it.date }.toSet()
+    val dates = remember(data.logs) { data.logs.map { it.date }.toSet() }
     val monday = today.minusDays(weekday.toLong())
 
     Text(today.format(DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "CO")))
@@ -38,7 +39,7 @@ fun HomeScreen(store: Store, byId: Map<String, Exercise>, today: LocalDate, onSt
     }
     Panel {
         Text("Tu progreso en los últimos 30 días", fontWeight = FontWeight.SemiBold)
-        val changes = monthlyProgress(data, today)
+        val changes = remember(data.logs, data.assisted, today) { monthlyProgress(data, today) }
         if (changes.isEmpty()) Text("Aparecerá cuando repitas un ejercicio en dos días distintos.", color = Muted)
         changes.forEach { change ->
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
