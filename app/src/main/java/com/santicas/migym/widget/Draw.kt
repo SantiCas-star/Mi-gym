@@ -52,6 +52,21 @@ private class Sheet(val context: Context, widthDp: Int, heightDp: Int, baseWidth
         canvas.drawText(shown, x, y, paint)
     }
 
+    /** El nombre del día; si es largo pasa a dos líneas. Devuelve cuánto sube lo que va encima. */
+    fun name(value: String, color: Int, baseline: Float): Float {
+        val max = w - 28f
+        val words = value.split(" ")
+        if (words.size < 2 || width(value, 21f, 800) <= max) {
+            text(value, 16f, baseline, 27f, 800, color, max)
+            return 0f
+        }
+        var cut = words.size - 1
+        while (cut > 1 && width(words.take(cut).joinToString(" "), 19f, 800) > max) cut--
+        text(words.take(cut).joinToString(" "), 16f, baseline - 21f, 19f, 800, color, max)
+        text(words.drop(cut).joinToString(" "), 16f, baseline, 19f, 800, color, max)
+        return 13f
+    }
+
     fun width(value: String, size: Float, weight: Int) = textPaint(size, weight, WHITE).measureText(value)
 
     fun stroke(color: Int, width: Float) = fill(color).apply {
@@ -95,7 +110,10 @@ private class Sheet(val context: Context, widthDp: Int, heightDp: Int, baseWidth
      * Una mitad de la figura (0 frente, 1 espalda). [from] y [to] indican qué franja del alto se ve.
      * El dibujo se ensancha un poco, igual que en la app.
      */
-    fun body(half: Int, dst: RectF, from: Float, to: Float, outline: Int, color: (List<String>?) -> Int) {
+    fun body(
+        half: Int, dst: RectF, from: Float, to: Float, outline: Int,
+        visible: Float = 1f, color: (List<String>?) -> Int,
+    ) {
         val part = loadBody(context)[half]
         val shape = part.outline.asAndroidPath()
         val bounds = RectF().also { @Suppress("DEPRECATION") shape.computeBounds(it, true) }
@@ -105,6 +123,8 @@ private class Sheet(val context: Context, widthDp: Int, heightDp: Int, baseWidth
         val sx = min(sy * 1.147f, dst.width() / bounds.width())
         canvas.save()
         canvas.clipRect(dst)
+        val halfWidth = bounds.width() * sx * visible / 2
+        canvas.clipRect(dst.centerX() - halfWidth, dst.top, dst.centerX() + halfWidth, dst.bottom)
         canvas.translate(dst.centerX(), dst.top)
         canvas.scale(sx, sy)
         canvas.translate(-bounds.centerX(), -top)
@@ -129,7 +149,7 @@ private fun Sheet.torso(muscles: Map<String, Int>, inverted: Boolean) {
     canvas.save()
     canvas.clipPath(Path().apply { addRoundRect(0f, 0f, w, h, 30f, 30f, Path.Direction.CW) })
     canvas.saveLayer(dst, null)
-    body(half, dst, if (legs) 0.45f else 0f, if (legs) 0.95f else 0.52f, outline) { names ->
+    body(half, dst, if (legs) 0.45f else 0f, if (legs) 0.95f else 0.52f, outline, if (legs) 0.44f else 1f) { names ->
         if (names != null && names.any { (muscles[it] ?: 0) > 0 }) on else off
     }
     fade(dst, 0f, dst.top + dst.height() * 0.6f, 0f, dst.bottom)
@@ -163,7 +183,7 @@ private fun Sheet.illustration(path: String): Boolean {
     crop.inset(-image.width / 40, -image.height / 40)
     crop.intersect(0, 0, image.width, image.height)
 
-    val box = RectF(18f, 6f, w - 18f, h - 106f)
+    val box = RectF(14f, 5f, w - 14f, h - 103f)
     val fit = min(box.width() / crop.width(), box.height() / crop.height())
     val dst = RectF(0f, 0f, crop.width() * fit, crop.height() * fit)
     dst.offset(box.centerX() - dst.width() / 2, box.top)
@@ -189,8 +209,8 @@ fun drawToday(
     fun page(art: Sheet.() -> Boolean): Bitmap? {
         val s = Sheet(context, widthDp, heightDp, 170f, BLACK)
         if (!s.art()) return null
-        s.text("Hoy toca", 16f, s.h - 90f, 16f, 700, GREY)
-        s.text(name, 16f, s.h - 61f, 27f, 800, WHITE, s.w - 28f)
+        val lift = s.name(name, WHITE, s.h - 61f)
+        s.text("Hoy toca", 16f, s.h - 90f - lift, 16f, 700, GREY)
         s.text(detail, 16f, s.h - 20f, 11f, 500, GREY, s.w - 80f)
         s.play(s.w - 36f, s.h - 32f)
         return s.bitmap
@@ -208,8 +228,8 @@ fun drawDone(
 ): Bitmap {
     val s = Sheet(context, widthDp, heightDp, 170f, WHITE)
     s.torso(muscles, true)
-    s.text("Hoy terminaste", 16f, s.h - 90f, 16f, 700, DARK_GREY, s.w - 28f)
-    s.text(name, 16f, s.h - 61f, 27f, 800, BLACK, s.w - 28f)
+    val lift = s.name(name, BLACK, s.h - 61f)
+    s.text("Hoy terminaste", 16f, s.h - 90f - lift, 16f, 700, DARK_GREY, s.w - 28f)
     s.text(sets, 16f, s.h - 32f, 11f, 600, DARK_GREY, s.w - 76f)
     s.text(tomorrow, 16f, s.h - 18f, 11f, 600, DARK_GREY, s.w - 76f)
     s.canvas.drawCircle(s.w - 36f, s.h - 32f, 20f, s.fill(BLACK))
@@ -268,7 +288,7 @@ fun drawWeek(
 /** Widget 2×2 con el cuerpo de frente y espalda según lo entrenado en 7 días. */
 fun drawMuscles(context: Context, widthDp: Int, heightDp: Int, level: Map<String, Int>): Bitmap {
     val s = Sheet(context, widthDp, heightDp, 170f, BLACK)
-    val scale = longArrayOf(0xFF2E2E2E, 0xFF4A4A4A, 0xFF767676, 0xFFAFAFAF, 0xFFF5F5F5)
+    val scale = longArrayOf(0xFF303030, 0xFF6E6E6E, 0xFF979797, 0xFFC2C2C2, 0xFFF5F5F5)
     val width = min(s.w - 14f, (s.h - 24f) * 344f / 300f)
     val height = width * 300f / 344f
     val left = (s.w - width) / 2
@@ -276,7 +296,7 @@ fun drawMuscles(context: Context, widthDp: Int, heightDp: Int, level: Map<String
     for (half in 0..1) {
         val dst = RectF(left + half * width / 2, top, left + (half + 1) * width / 2, top + height)
         s.body(half, dst, 0f, 1f, 0xFF4A4A4A.toInt()) { names ->
-            if (names == null) 0xFF3A3A3A.toInt() else scale[names.maxOf { level[it] ?: 0 }].toInt()
+            if (names == null) 0xFF303030.toInt() else scale[names.maxOf { level[it] ?: 0 }].toInt()
         }
     }
     return s.bitmap
