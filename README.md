@@ -64,18 +64,9 @@ Para ponerlos, abre la app una vez, mantén presionado un espacio vacío de tu p
 
 ## Privacidad
 
-Tu información es tuya. La app está pensada para que no salga de tu celular.
-
-- **Sin cuentas:** no hay registro ni inicio de sesión, y no pide tu nombre ni tu correo.
-- **Sin internet:** la app no tiene permiso para conectarse, así que no puede enviar tus datos a nadie, ni siquiera a Santiago.
-- **Sin anuncios ni seguimiento:** no tiene publicidad ni herramientas que midan lo que haces.
-- **Permisos:** solo usa la vibración y las alarmas, para avisarte cuando termina el descanso.
-- **Qué guarda:** tu rutina, tus series (peso y repeticiones) y tus ajustes, en el almacenamiento privado de la app.
-- **Copia de seguridad:** el archivo que creas desde Inicio se guarda donde tú elijas. No está cifrado, así que compártelo solo con quien quieras.
-- **Copia de Android:** si tienes activada la copia de seguridad de Google en tu celular, Android puede incluir los datos de la app en tu propia cuenta.
-- **Widgets:** muestran lo que entrenas en tu pantalla principal, donde puede verlo quien mire tu celular.
-
-Ten en cuenta que, si desinstalas la app, se borran los datos del celular. Haz una copia antes.
+- La app no requiere cuenta, no tiene anuncios ni rastreo, y no tiene acceso a internet.
+- Tus rutinas y registros se guardan en tu celular. Si usas la copia de seguridad de Google, Android puede incluirlos en tu cuenta.
+- Desinstalar la app borra los datos del celular; puedes guardar una copia desde **Inicio**.
 
 ## Sugerencias
 
@@ -87,9 +78,4 @@ Ten en cuenta que, si desinstalas la app, se borran los datos del celular. Haz u
 
 <br>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/pd-oscuro.png">
-    <img src="docs/pd-claro.png" width="380" alt="PD: Saludos, Sara ♡">
-  </picture>
-</p>
+<p align="center"><sub><em>PD: Hola, Sara ♡</em></sub></p>
