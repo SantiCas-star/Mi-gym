@@ -1,22 +1,26 @@
 <div align="center">
 
-# 🏋️ Mi Gym
+# Mi Gym
 
-**App Android para llevar tu rutina de gimnasio, registrar tus pesos y ver cómo vas subiendo.**
+**Registro de entrenamientos para Android: tu rutina, tus pesos y tu progreso.**
 
-Creada por **Santiago Casallas** · *Mi Gym es un nombre provisional*
+Desarrollada por **Santiago Casallas** · *Mi Gym es un nombre provisional*
+
+![Versión actual](https://img.shields.io/github/v/release/SantiCas-star/Mi-gym?label=versi%C3%B3n&color=607890) ![Estado](https://img.shields.io/badge/estado-en%20pruebas-8FA9C2)
 
 ### [⬇️ Descargar la app (APK)](https://github.com/SantiCas-star/Mi-gym/releases/latest/download/mi-gym.apk)
 
-Android 8 o superior · Gratis · En español · Funciona sin internet
+Android 8 o superior · En español · Funciona sin internet
 
 </div>
 
 ---
 
 > [!NOTE]
-> **Es una versión de prueba.** La hice para uso personal y la estoy compartiendo con amigos para que la prueben.
-> Puede tener errores y varias cosas van a cambiar.
+> **Si estás viendo esto, es porque eres alguien muy cercano a Santiago.**
+>
+> Mi Gym no es una aplicación comercial: no está en Play Store, no cuesta nada y no tiene una empresa detrás.
+> Es un proyecto personal que sigue en pruebas, así que puede tener errores y varias cosas van a cambiar.
 
 <p align="center">
   <img src="docs/inicio.png" width="23%" alt="Inicio: lo que toca hoy y mapa de músculos">
@@ -60,7 +64,18 @@ Para ponerlos, abre la app una vez, mantén presionado un espacio vacío de tu p
 
 ## Privacidad
 
-Todo se guarda en tu celular. La app no tiene permiso de internet, así que no envía nada.
+Tu información es tuya. La app está pensada para que no salga de tu celular.
+
+- **Sin cuentas:** no hay registro ni inicio de sesión, y no pide tu nombre ni tu correo.
+- **Sin internet:** la app no tiene permiso para conectarse, así que no puede enviar tus datos a nadie, ni siquiera a Santiago.
+- **Sin anuncios ni seguimiento:** no tiene publicidad ni herramientas que midan lo que haces.
+- **Permisos:** solo usa la vibración y las alarmas, para avisarte cuando termina el descanso.
+- **Qué guarda:** tu rutina, tus series (peso y repeticiones) y tus ajustes, en el almacenamiento privado de la app.
+- **Copia de seguridad:** el archivo que creas desde Inicio se guarda donde tú elijas. No está cifrado, así que compártelo solo con quien quieras.
+- **Copia de Android:** si tienes activada la copia de seguridad de Google en tu celular, Android puede incluir los datos de la app en tu propia cuenta.
+- **Widgets:** muestran lo que entrenas en tu pantalla principal, donde puede verlo quien mire tu celular.
+
+Ten en cuenta que, si desinstalas la app, se borran los datos del celular. Haz una copia antes.
 
 ## Sugerencias
 
@@ -69,3 +84,12 @@ Todo se guarda en tu celular. La app no tiene permiso de internet, así que no e
 ---
 
 <sub>Ilustraciones: <a href="https://github.com/hitmanrepo/open-exercise-illustrations">Open Exercise Illustrations</a> (CC0) · Exercise data by <a href="https://repdb.co">RepDB (repdb.co)</a> · Figura muscular: <a href="https://github.com/HichamELBSI/react-native-body-highlighter">react-native-body-highlighter</a> (MIT, ver <a href="app/src/main/assets/body-LICENSE.txt">licencia</a>)</sub>
+
+<br>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pd-oscuro.png">
+    <img src="docs/pd-claro.png" width="380" alt="PD: Saludos, Sara ♡">
+  </picture>
+</p>
