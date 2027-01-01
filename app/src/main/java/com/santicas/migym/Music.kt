@@ -127,7 +127,7 @@ fun MusicBar(song: Song?, modifier: Modifier = Modifier) {
             }
             val controls = shown.controller.transportControls
             @Composable
-            fun button(icon: Int, label: String, onClick: () -> Unit) = IconButton(onClick) {
+            fun button(icon: Int, label: String, onClick: () -> Unit) = IconButton(onClick, Modifier.size(42.dp)) {
                 Icon(painterResource(icon), label, Modifier.size(24.dp), tint = ink)
             }
             button(R.drawable.ic_prev, "Canción anterior") { controls.skipToPrevious() }
