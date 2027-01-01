@@ -112,7 +112,6 @@ fun HomeScreen(store: Store, byId: Map<String, Exercise>, today: LocalDate, onSt
     }
     Card {
         AlertsSettings()
-        MusicSetting()
     }
     BackupRow(store)
 }
