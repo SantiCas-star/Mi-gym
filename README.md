@@ -39,6 +39,8 @@ Android 8 o superior · En español · Funciona sin internet
 - **Descanso:** temporizador por ejercicio que avisa vibrando, sin sonido.
 - **Progreso:** músculos entrenados, avance por mes, récords y racha.
 - **415 ejercicios:** con ilustraciones y búsqueda en español o inglés.
+- **Avisos:** por la mañana lo que toca hoy, mientras entrenas la serie o el descanso, y por la noche lo de mañana. Sin sonido y se pueden apagar.
+- **Música:** si Spotify está sonando, ves la canción y la controlas desde Entrenar.
 - **Copia de seguridad:** guardas tus datos en un archivo y los restauras cuando quieras.
 
 ## Cómo instalarla
@@ -67,6 +69,9 @@ Para ponerlos, abre la app una vez, mantén presionado un espacio vacío de tu p
 - La app no requiere cuenta, no tiene anuncios ni rastreo, y no tiene acceso a internet.
 - Tus rutinas y registros se guardan en tu celular. Si usas la copia de seguridad de Google, Android puede incluirlos en tu cuenta.
 - Desinstalar la app borra los datos del celular; puedes guardar una copia desde **Inicio**.
+- **Música (opcional):** para mostrar lo que suena, Android pide activar el "acceso a notificaciones". Mi Gym no lee tus notificaciones.
+
+Para activarla, ve a **Inicio → Música al entrenar → Activar**. Si Android no te deja, abre la información de la app (mantén presionado su icono), toca el menú ⋮ y elige **Permitir ajustes restringidos**.
 
 ## Sugerencias
 

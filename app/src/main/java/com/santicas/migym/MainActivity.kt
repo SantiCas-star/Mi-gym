@@ -1,6 +1,8 @@
 package com.santicas.migym
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.graphics.Color as AndroidColor
 import android.os.SystemClock
 import android.os.Bundle
@@ -65,6 +67,14 @@ class MainActivity : ComponentActivity() {
         readTab(intent)
     }
 
+    private fun askForNotifications() {
+        val prefs = Alerts.prefs(this)
+        if (Build.VERSION.SDK_INT >= 33 && Alerts.needsPermission(this) && !prefs.getBoolean("pedido", false)) {
+            prefs.edit().putBoolean("pedido", true).apply()
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         refreshWidgets(applicationContext)
@@ -75,7 +85,12 @@ class MainActivity : ComponentActivity() {
         val bars = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         val store = Store(applicationContext)
-        if (savedInstanceState == null) readTab(intent)
+        Rest.load(applicationContext)
+        Alerts.schedule(applicationContext)
+        if (savedInstanceState == null) {
+            readTab(intent)
+            askForNotifications()
+        }
         setContent {
             MaterialTheme(colorScheme = GymColors, typography = GymTypography) { Surface(Modifier.fillMaxSize()) { App(store, requested) { requested = null } } }
         }
@@ -111,11 +126,12 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
     val pager = rememberPagerState { 3 }
     val scope = rememberCoroutineScope()
     val screens = rememberSaveableStateHolder()
-    var restEnd by rememberSaveable { mutableLongStateOf(0L) }
-    var restTotal by rememberSaveable { mutableIntStateOf(0) }
-    fun rest(end: Long) {
-        restEnd = end
-        if (end == 0L) cancelRest(context) else scheduleRest(context, end)
+    val song = rememberSong()
+    val restEnd = Rest.end
+    // La notificación del entrenamiento sigue lo que pasa en la app
+    LaunchedEffect(store.data, started, restEnd) {
+        if (started.startsWith("$today|")) Alerts.setSession(context, started)
+        Alerts.training(context, store.data, byId)
     }
     fun openLibrary(mode: String, zone: String? = null) {
         screens.removeState("library")
@@ -127,13 +143,21 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
         val tab = requested ?: return@LaunchedEffect
         detail = null
         library = ""
+        if (tab == TAB_RESUME) {
+            val key = Alerts.session(context)
+            val day = key.split("|").getOrNull(1)?.toIntOrNull()
+            if (key.startsWith("${LocalDate.now()}|") && day != null) {
+                trainDay = day
+                started = key
+            }
+        }
         if (tab == 2) {
             // El play del widget entra directo al entrenamiento de hoy
             val now = LocalDate.now()
             trainDay = widgetState(store.data, now).dayIndex
             started = "$now|$trainDay|${store.data.active}"
         }
-        pager.scrollToPage(tab)
+        pager.scrollToPage(minOf(tab, 2))
         onRequestDone()
     }
 
@@ -153,10 +177,10 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             when {
                 target == "rest" -> RestScreen(
-                    restEnd, restTotal,
-                    onAdd = { restTotal += 15; rest(restEnd + 15_000) },
-                    onSkip = { rest(0L) },
-                    onFinished = { restEnd = 0L },
+                    song, restEnd, Rest.total,
+                    onAdd = { Rest.start(context, Rest.end + 15_000, Rest.total + 15) },
+                    onSkip = { Rest.stop(context) },
+                    onFinished = { Rest.finished(context) },
                 )
                 target.startsWith("detail:") -> byId[target.removePrefix("detail:")]?.let {
                     BackHandler { detail = null }
@@ -191,9 +215,9 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
                                     onSwap = { uid, current -> openLibrary("swap:$uid", current.zones.firstOrNull()) },
                                     onDetail = { detail = it },
                                     visible = pager.settledPage == 2,
+                                    song = song,
                                     onRest = { seconds ->
-                                        restTotal = seconds
-                                        rest(SystemClock.elapsedRealtime() + seconds * 1000L)
+                                        Rest.start(context, SystemClock.elapsedRealtime() + seconds * 1000L, seconds)
                                     },
                                 )
                             }
