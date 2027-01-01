@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,6 +80,9 @@ fun RestScreen(end: Long, total: Int, onAdd: () -> Unit, onSkip: () -> Unit, onF
             CircularProgressIndicator(
                 progress = { ((end - now).toFloat() / (total * 1000f)).coerceIn(0f, 1f) },
                 modifier = Modifier.size(260.dp), strokeWidth = 10.dp,
+                // Lo que falta en color y lo que ya pasó en gris oscuro; al final, en blanco
+                color = if (left <= 10) Color(0xFFF5F5F5) else Accent,
+                trackColor = Color(0xFF262626), gapSize = 0.dp,
             )
             Text(formatTime(left), fontSize = 64.sp, fontWeight = FontWeight.ExtraBold)
         }
