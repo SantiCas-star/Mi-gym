@@ -1,6 +1,7 @@
 package com.santicas.migym
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Image
@@ -10,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -39,6 +41,20 @@ private fun decode(context: Context, path: String, sample: Int): ImageBitmap? {
 
 suspend fun preload(context: Context, paths: List<String>) =
     withContext(Dispatchers.IO) { paths.forEach { decode(context, it, 1) } }
+
+/** Franja horizontal que ocupa la figura (0 a 1); el resto de la ilustración es fondo oscuro. */
+suspend fun figureSpan(context: Context, path: String): Pair<Float, Float> = withContext(Dispatchers.IO) {
+    val whole = 0f to 1f
+    val image = decode(context, path, 1)?.asAndroidBitmap() ?: return@withContext whole
+    val width = 96
+    val height = maxOf(1, width * image.height / image.width)
+    val small = Bitmap.createScaledBitmap(image, width, height, true)
+    val pixels = IntArray(width * height).also { small.getPixels(it, 0, width, 0, 0, width, height) }
+    val columns = (0 until width).filter { x ->
+        (0 until height).count { y -> android.graphics.Color.green(pixels[y * width + x]) > 55 } >= 2
+    }
+    if (columns.isEmpty()) whole else columns.first() / width.toFloat() to (columns.last() + 1) / width.toFloat()
+}
 
 @Composable
 fun AssetImage(path: String, description: String?, modifier: Modifier = Modifier, sample: Int = 1, fit: Boolean = false) {
