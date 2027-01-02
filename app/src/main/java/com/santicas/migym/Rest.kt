@@ -116,7 +116,7 @@ fun scheduleRest(context: Context, end: Long) {
 fun cancelRest(context: Context) = context.getSystemService(AlarmManager::class.java).cancel(alarmIntent(context))
 
 @Composable
-fun RestScreen(end: Long, total: Int, onAdd: () -> Unit, onSkip: () -> Unit, onFinished: () -> Unit) {
+fun RestScreen(song: Song?, end: Long, total: Int, onAdd: () -> Unit, onSkip: () -> Unit, onFinished: () -> Unit) {
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(end) {
         while (now < end) {
@@ -128,6 +128,7 @@ fun RestScreen(end: Long, total: Int, onAdd: () -> Unit, onSkip: () -> Unit, onF
     BackHandler(onBack = onSkip)
     // Solo cambia una vez por segundo; el anillo se redibuja solo
     val left by remember(end) { derivedStateOf { ((end - now + 999) / 1000).coerceAtLeast(0).toInt() } }
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
@@ -146,5 +147,7 @@ fun RestScreen(end: Long, total: Int, onAdd: () -> Unit, onSkip: () -> Unit, onF
         }
         TextButton(onAdd) { Text("+15 segundos", fontSize = 16.sp) }
         MainButton("Saltar descanso", onSkip)
+    }
+    MusicBar(song, Modifier.align(Alignment.TopCenter).padding(horizontal = 14.dp, vertical = 10.dp))
     }
 }

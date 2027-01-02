@@ -31,7 +31,7 @@ fun TrainScreen(
     store: Store, byId: Map<String, Exercise>, today: LocalDate, dayIndex: Int, onDay: (Int) -> Unit,
     startedKey: String, onStarted: (String) -> Unit,
     onSwap: (itemUid: String, current: Exercise) -> Unit, onDetail: (String) -> Unit,
-    visible: Boolean, onRest: (seconds: Int) -> Unit,
+    visible: Boolean, song: Song?, onRest: (seconds: Int) -> Unit,
 ) {
     val data = store.data
     val date = today.toString()
@@ -118,6 +118,10 @@ fun TrainScreen(
     }
 
     val context = LocalContext.current
+    Column(Modifier.fillMaxSize()) {
+    // Con música, el aviso baja y la ilustración se encoge
+    MusicBar(song, Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp))
+    Box(Modifier.weight(1f)) {
     Entrance(exerciseId) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -160,6 +164,8 @@ fun TrainScreen(
                 SmallAction("Deshacer", data.logs.any { it.date == date }) { undoLast(store, date) }
             }
         }
+    }
+    }
     }
 }
 

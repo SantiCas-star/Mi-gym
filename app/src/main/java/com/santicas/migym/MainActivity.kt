@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(bars, bars)
         val store = Store(applicationContext)
         Rest.load(applicationContext)
+        Music.listen(applicationContext)
         Alerts.schedule(applicationContext)
         if (savedInstanceState == null) {
             readTab(intent)
@@ -126,6 +127,7 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
     val pager = rememberPagerState { 3 }
     val scope = rememberCoroutineScope()
     val screens = rememberSaveableStateHolder()
+    val song = rememberSong()
     val restEnd = Rest.end
     // La notificación del entrenamiento sigue lo que pasa en la app
     LaunchedEffect(store.data, started, restEnd) {
@@ -176,7 +178,7 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             when {
                 target == "rest" -> RestScreen(
-                    restEnd, Rest.total,
+                    song, restEnd, Rest.total,
                     onAdd = { Rest.start(context, Rest.end + 15_000, Rest.total + 15) },
                     onSkip = { Rest.stop(context) },
                     onFinished = { Rest.finished(context) },
@@ -214,6 +216,7 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
                                     onSwap = { uid, current -> openLibrary("swap:$uid", current.zones.firstOrNull()) },
                                     onDetail = { detail = it },
                                     visible = pager.settledPage == 2,
+                                    song = song,
                                     onRest = { seconds ->
                                         Rest.start(context, SystemClock.elapsedRealtime() + seconds * 1000L, seconds)
                                     },

@@ -40,6 +40,7 @@ Android 8 o superior · En español · Funciona sin internet
 - **Progreso:** músculos entrenados, avance por mes, récords y racha.
 - **415 ejercicios:** con ilustraciones y búsqueda en español o inglés.
 - **Avisos:** por la mañana lo que toca hoy, mientras entrenas la serie o el descanso, y por la noche lo de mañana. Sin sonido y se pueden apagar.
+- **Música:** si Spotify está sonando, ves la canción y la controlas desde Entrenar. Requiere activar en Spotify **Reproducción → Mostrar lo que escuchas**.
 - **Copia de seguridad:** guardas tus datos en un archivo y los restauras cuando quieras.
 
 ## Cómo instalarla
