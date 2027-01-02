@@ -77,3 +77,31 @@ fun BodyMap(level: Map<String, Int>) {
         }
     }
 }
+
+/** Un solo lado del cuerpo, con los músculos del día resaltados; elige el lado donde más se ven. */
+@Composable
+fun DayBody(main: Set<String>, support: Set<String>, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val halves by produceState(cached) { value = withContext(Dispatchers.Default) { loadBody(context) } }
+    Canvas(modifier.semantics { contentDescription = "Músculos que se entrenan" }) {
+        val all = halves ?: return@Canvas
+        fun lit(half: Half, set: Set<String>) =
+            half.parts.count { (slug, _) -> bodyMuscles[slug]?.any { it in set } == true }
+        val index = all.indices.maxByOrNull { lit(all[it], main) * 100 + lit(all[it], support) } ?: 0
+        val half = all[index]
+        scale(size.width / 724f, size.height / 1448f, pivot = androidx.compose.ui.geometry.Offset.Zero) {
+            translate(left = -724f * index) {
+                drawPath(half.outline, Color(0xFF4A4A4A), style = Stroke(5f))
+                half.parts.forEach { (slug, path) ->
+                    val muscles = bodyMuscles[slug].orEmpty()
+                    val color = when {
+                        muscles.any { it in main } -> Accent
+                        muscles.any { it in support } -> MuscleScale[2]
+                        else -> MuscleScale[0]
+                    }
+                    drawPath(path, color)
+                }
+            }
+        }
+    }
+}

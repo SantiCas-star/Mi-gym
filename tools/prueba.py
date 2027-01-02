@@ -33,7 +33,7 @@ try:
     owner=sh('shell','stat','-c','%u:%g',f'/data/data/{P}').strip()
     sh('shell','chown','-R',owner,f'/data/data/{P}/files'); sh('shell','restorecon','-R',f'/data/data/{P}')
     # Como el play del widget: debe quedarse en la pantalla de inicio
-    start('--ei','tab','2'); shot('1-inicio'); time.sleep(1); shot('2-desfile')
+    start('--ei','tab','2'); shot('1-inicio'); time.sleep(1); shot('2-desfile'); time.sleep(1); shot('2b')
     tap('Cambiar lo de hoy'); shot('3-cambiar'); tap('Pierna 1'); shot('4-pierna')
     tap('Cambiar lo de hoy'); tap('Espalda 2')
     tap('Iniciar'); shot('5-ejercicio')

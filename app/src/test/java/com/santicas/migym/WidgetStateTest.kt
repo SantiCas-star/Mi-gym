@@ -54,4 +54,16 @@ class WidgetStateTest {
         assertEquals(false, usesNoWeight(listOf("bench", "barbell")))
         assertEquals("Sin peso × 10", formatSet(log("a").copy(weight = 0.0)))
     }
+
+    @Test fun dayMusclesSeparatesMainFromSupport() {
+        val m = dayMuscles(listOf(
+            Triple(4, listOf("lats", "back"), listOf("biceps", "core")),
+            Triple(3, listOf("biceps"), listOf("forearms")),
+            Triple(4, listOf("back"), emptyList()),
+        ))
+        assertEquals(listOf("Espalda"), m.mainNames)
+        assertEquals(listOf("Bíceps"), m.otherNames)
+        assertEquals(setOf("lats", "back"), m.main)
+        assertEquals(setOf("biceps", "core", "forearms"), m.support)
+    }
 }
