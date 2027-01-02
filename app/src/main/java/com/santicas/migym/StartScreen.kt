@@ -170,8 +170,16 @@ private fun Parade(exercises: List<Exercise>, visible: Boolean, modifier: Modifi
                 beyondViewportPageCount = 1,
             ) { page ->
                 val exercise = exercises[page % n]
-                // Se acerca un poco recortando fondo de los lados, sin cortar la figura
-                val zoom = (exercise.aspectRatio / (maxWidth.value * 0.84f / maxHeight.value)).coerceIn(1f, 1.3f)
+                // Se acerca hasta que la figura llene la tarjeta, recortando solo fondo
+                val path = exercise.frames.last().path
+                val span by produceState(0f to 1f, path) { value = figureSpan(context, path) }
+                val pageWidth = maxWidth.value * 0.84f
+                val fitWidth = minOf(pageWidth, maxHeight.value * exercise.aspectRatio)
+                val zoom = minOf(
+                    0.9f * pageWidth / (fitWidth * (span.second - span.first)),
+                    maxHeight.value / (fitWidth / exercise.aspectRatio),
+                    2.5f,
+                ).coerceAtLeast(1f)
                 Box(
                     Modifier.fillMaxSize().graphicsLayer {
                         val away = abs(pager.currentPage - page + pager.currentPageOffsetFraction).coerceAtMost(1f)
@@ -181,8 +189,12 @@ private fun Parade(exercises: List<Exercise>, visible: Boolean, modifier: Modifi
                     }.clipToBounds(),
                 ) {
                     AssetImage(
-                        exercise.frames.last().path, exercise.name,
-                        Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom },
+                        path, exercise.name,
+                        Modifier.fillMaxSize().graphicsLayer {
+                            scaleX = zoom
+                            scaleY = zoom
+                            translationX = (0.5f - (span.first + span.second) / 2) * fitWidth.dp.toPx() * zoom
+                        },
                         fit = true,
                     )
                 }
