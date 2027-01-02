@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -41,7 +42,6 @@ private val CardBackground = Color(0xFF141414)
 private val Chip = Color(0xFF222222)
 
 /** Lo que se ve antes de entrenar: el día de hoy, sus ejercicios pasando y el botón de play. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StartScreen(
     store: Store, byId: Map<String, Exercise>, today: LocalDate, dayIndex: Int, visible: Boolean,
@@ -103,32 +103,34 @@ fun StartScreen(
     }
 
     if (choosing) {
-        ModalBottomSheet({ choosing = false }) {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text("¿Qué vas a entrenar hoy?", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Solo cambia hoy. Tu rutina queda igual.", color = Muted, fontSize = 13.sp)
-                val weekday = today.dayOfWeek.value - 1
-                data.routine.days.forEachIndexed { i, option ->
-                    // El día de la semana siempre aparece para poder volver a él, aunque sea de descanso
-                    if (option.items.isEmpty() && i != weekday) return@forEachIndexed
-                    val selected = i == dayIndex
-                    val text = if (selected) Color(0xFF0A0A0A) else Color(0xFFF5F5F5)
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) Accent else Chip)
-                            .clickable { onDay(i); choosing = false }.padding(horizontal = 16.dp, vertical = 12.dp),
-                    ) {
-                        Text(dayTitle(option, byId), color = text, fontWeight = FontWeight.ExtraBold)
-                        Text(
-                            dayNames[i] + if (i == weekday) " · lo de hoy en tu rutina" else "",
-                            color = text.copy(alpha = 0.7f), fontSize = 12.sp,
-                        )
+        AlertDialog(
+            onDismissRequest = { choosing = false },
+            containerColor = CardBackground,
+            title = { Text("¿Qué vas a entrenar hoy?", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold) },
+            confirmButton = { TextButton({ choosing = false }) { Text("Cerrar") } },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Solo cambia hoy. Tu rutina queda igual.", color = Muted, fontSize = 13.sp)
+                    val weekday = today.dayOfWeek.value - 1
+                    data.routine.days.forEachIndexed { i, option ->
+                        // El día de la semana siempre aparece para poder volver a él, aunque sea de descanso
+                        if (option.items.isEmpty() && i != weekday) return@forEachIndexed
+                        val selected = i == dayIndex
+                        val text = if (selected) Color(0xFF0A0A0A) else Color(0xFFF5F5F5)
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (selected) Accent else Chip)
+                                .clickable { onDay(i); choosing = false }.padding(horizontal = 16.dp, vertical = 12.dp),
+                        ) {
+                            Text(dayTitle(option, byId), color = text, fontWeight = FontWeight.ExtraBold)
+                            Text(
+                                dayNames[i] + if (i == weekday) " · lo de hoy en tu rutina" else "",
+                                color = text.copy(alpha = 0.7f), fontSize = 12.sp,
+                            )
+                        }
                     }
                 }
-            }
-        }
+            },
+        )
     }
 }
 
@@ -164,20 +166,26 @@ private fun Parade(exercises: List<Exercise>, visible: Boolean, modifier: Modifi
                             blendMode = BlendMode.DstIn,
                         )
                     },
-                contentPadding = PaddingValues(horizontal = maxWidth * 0.16f),
+                contentPadding = PaddingValues(horizontal = maxWidth * 0.08f),
                 beyondViewportPageCount = 1,
             ) { page ->
                 val exercise = exercises[page % n]
-                AssetImage(
-                    exercise.frames.last().path, exercise.name,
+                // Se acerca un poco recortando fondo de los lados, sin cortar la figura
+                val zoom = (exercise.aspectRatio / (maxWidth.value * 0.84f / maxHeight.value)).coerceIn(1f, 1.3f)
+                Box(
                     Modifier.fillMaxSize().graphicsLayer {
                         val away = abs(pager.currentPage - page + pager.currentPageOffsetFraction).coerceAtMost(1f)
                         scaleX = 1f - 0.3f * away
                         scaleY = 1f - 0.3f * away
                         alpha = 1f - 0.7f * away
-                    },
-                    fit = true,
-                )
+                    }.clipToBounds(),
+                ) {
+                    AssetImage(
+                        exercise.frames.last().path, exercise.name,
+                        Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom },
+                        fit = true,
+                    )
+                }
             }
         }
     }
