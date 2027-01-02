@@ -1,9 +1,7 @@
 name: Compilar APK
 on:
   push:
-    branches: [main]
-    # Cambiar solo la página no publica una versión nueva
-    paths-ignore: ['**.md', 'docs/**']
+    branches: [vistas-widgets]
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,10 +37,11 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          script: sh tools/probar_arranque.sh
-      - name: Publicar APK
-        env:
-          GH_TOKEN: ${{ github.token }}
+          profile: pixel_6
+          script: python3 tools/prueba.py
+      - name: Guardar vistas
+        if: always()
         run: |
-          cp app/build/outputs/apk/release/app-release.apk mi-gym.apk
-          gh release create "v0.1.$GITHUB_RUN_NUMBER" mi-gym.apk --title "Mi Gym 0.1.$GITHUB_RUN_NUMBER" --notes "Descarga mi-gym.apk e instálala encima de la anterior, sin desinstalar."
+          cd /tmp/vistas && git init -q && git checkout -q -b vistas && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm vistas
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" vistas
