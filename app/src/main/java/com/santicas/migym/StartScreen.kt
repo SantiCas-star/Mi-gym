@@ -1,14 +1,22 @@
 package com.santicas.migym
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.santicas.migym.data.dayMuscles
+import kotlin.math.roundToInt
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,13 +26,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -36,7 +39,6 @@ import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.abs
 
 private val CardBackground = Color(0xFF141414)
 private val Chip = Color(0xFF222222)
@@ -88,11 +90,24 @@ fun StartScreen(
                 )
             }
         } else {
-            Parade(
-                shown, visible,
-                Modifier.weight(1f).fillMaxWidth().padding(vertical = 18.dp)
-                    .clip(RoundedCornerShape(24.dp)).background(Color.Black),
-            )
+            val muscles = dayMuscles(day.items.mapNotNull { item ->
+                byId[data.swaps["$today|${item.uid}"] ?: item.exerciseId]
+                    ?.let { Triple(item.sets, it.primaryMuscles, it.secondaryMuscles) }
+            })
+            Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp)) {
+                Slideshow(shown, visible, Modifier.fillMaxSize())
+                Box(
+                    Modifier.align(Alignment.TopEnd).clip(RoundedCornerShape(18.dp))
+                        .background(Color(0xFF1C1C1C)).padding(horizontal = 10.dp, vertical = 8.dp),
+                ) { DayBody(muscles.main, muscles.support, Modifier.size(54.dp, 108.dp)) }
+            }
+            Row(
+                Modifier.padding(bottom = 14.dp).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                muscles.mainNames.forEach { MuscleChip(it, true) }
+                muscles.otherNames.take(2).forEach { MuscleChip(it, false) }
+            }
             val source = remember { MutableInteractionSource() }
             Box(
                 Modifier.size(76.dp).pressScale(source).clip(CircleShape).background(Color(0xFFF5F5F5))
@@ -134,71 +149,61 @@ fun StartScreen(
     }
 }
 
-/** Desfile de ilustraciones: la del centro en grande y las vecinas difuminadas en los bordes. */
+/** Las ilustraciones del día, una a una: la anterior sube y se desvanece y la siguiente aparece desde abajo. */
 @Composable
-private fun Parade(exercises: List<Exercise>, visible: Boolean, modifier: Modifier) {
-    val n = exercises.size
-    if (n == 0) return Box(modifier)
+private fun Slideshow(exercises: List<Exercise>, visible: Boolean, modifier: Modifier) {
     val context = LocalContext.current
     val paths = exercises.map { it.frames.last().path }
-    LaunchedEffect(paths) { preload(context, paths) }
-    key(n) {
-        val pager = rememberPagerState(if (n > 1) n * 1000 else 0) { if (n > 1) Int.MAX_VALUE else 1 }
-        val dragged by pager.interactionSource.collectIsDraggedAsState()
-        LaunchedEffect(visible, dragged) {
-            while (visible && !dragged && n > 1) {
-                delay(1600)
-                pager.animateScrollToPage(pager.currentPage + 1, animationSpec = tween(700, easing = FastOutSlowInEasing))
-            }
+    var index by remember(paths) { mutableIntStateOf(0) }
+    val progress = remember(paths) { Animatable(0f) }
+    val figures by produceState(emptyMap<String, Figure>(), paths) {
+        paths.distinct().forEach { path -> loadFigure(context, path)?.let { value = value + (path to it) } }
+    }
+    LaunchedEffect(paths, visible) {
+        if (!visible || paths.size < 2) return@LaunchedEffect
+        // Si se salió a mitad de una transición, primero se termina
+        while (true) {
+            if (progress.value == 0f) delay(1600)
+            progress.animateTo(1f, tween(800, easing = FastOutSlowInEasing))
+            Snapshot.withMutableSnapshot { index = (index + 1) % paths.size }
+            progress.snapTo(0f)
         }
-        BoxWithConstraints(modifier) {
-            HorizontalPager(
-                pager,
-                Modifier.fillMaxSize()
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(
-                            Brush.horizontalGradient(
-                                0f to Color.Transparent, 0.22f to Color.Black,
-                                0.78f to Color.Black, 1f to Color.Transparent,
-                            ),
-                            blendMode = BlendMode.DstIn,
-                        )
-                    },
-                contentPadding = PaddingValues(horizontal = maxWidth * 0.08f),
-                beyondViewportPageCount = 1,
-            ) { page ->
-                val exercise = exercises[page % n]
-                // Se acerca hasta que la figura llene la tarjeta, recortando solo fondo
-                val path = exercise.frames.last().path
-                val span by produceState(0f to 1f, path) { value = figureSpan(context, path) }
-                val pageWidth = maxWidth.value * 0.84f
-                val fitWidth = minOf(pageWidth, maxHeight.value * exercise.aspectRatio)
-                val zoom = minOf(
-                    0.9f * pageWidth / (fitWidth * (span.second - span.first)),
-                    maxHeight.value / (fitWidth / exercise.aspectRatio),
-                    2.5f,
-                ).coerceAtLeast(1f)
-                Box(
-                    Modifier.fillMaxSize().graphicsLayer {
-                        val away = abs(pager.currentPage - page + pager.currentPageOffsetFraction).coerceAtMost(1f)
-                        scaleX = 1f - 0.3f * away
-                        scaleY = 1f - 0.3f * away
-                        alpha = 1f - 0.7f * away
-                    }.clipToBounds(),
-                ) {
-                    AssetImage(
-                        path, exercise.name,
-                        Modifier.fillMaxSize().graphicsLayer {
-                            scaleX = zoom
-                            scaleY = zoom
-                            translationX = (0.5f - (span.first + span.second) / 2) * fitWidth.dp.toPx() * zoom
-                        },
-                        fit = true,
-                    )
-                }
-            }
+    }
+    Canvas(modifier.semantics { contentDescription = exercises.getOrNull(index)?.name ?: "" }) {
+        fun show(i: Int, alpha: Float, shift: Float) {
+            val figure = figures[paths.getOrNull(i) ?: return] ?: return
+            if (alpha <= 0f) return
+            val image = figure.image
+            // La figura llena el espacio; lo que se sale es fondo
+            val zoom = minOf(
+                size.width * 0.94f / (image.width * (figure.right - figure.left)),
+                size.height * 0.92f / image.height,
+            )
+            val width = image.width * zoom
+            val height = image.height * zoom
+            drawImage(
+                image,
+                dstOffset = IntOffset(
+                    (size.width / 2 - width * (figure.left + figure.right) / 2).roundToInt(),
+                    ((size.height - height) / 2 + shift).roundToInt(),
+                ),
+                dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+                alpha = alpha.coerceAtMost(1f),
+                blendMode = BlendMode.Lighten,
+            )
+        }
+        clipRect {
+            val t = progress.value
+            show(index, 1f - t * 1.5f, -14.dp.toPx() * t)
+            if (paths.size > 1) show((index + 1) % paths.size, (t - 0.3f) / 0.7f, 22.dp.toPx() * (1 - t))
         }
     }
 }
+
+@Composable
+private fun MuscleChip(name: String, main: Boolean) = Text(
+    name, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+    color = if (main) Color(0xFF0A0A0A) else Color(0xFFC9D6E2),
+    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(if (main) Accent else Color(0xFF2A333D))
+        .padding(horizontal = 12.dp, vertical = 5.dp),
+)

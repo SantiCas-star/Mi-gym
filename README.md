@@ -33,7 +33,7 @@ Android 8 o superior · En español · Funciona sin internet
 
 ## Novedades
 
-- **Nueva pantalla para empezar:** el día de hoy, sus ejercicios pasando en grande y un botón de play. El entrenamiento solo arranca cuando tú lo tocas.
+- **Nueva pantalla para empezar:** el día de hoy, sus ejercicios en grande, los músculos que vas a trabajar y un botón de play. El entrenamiento solo arranca cuando tú lo tocas.
 - **Cambiar lo de hoy:** entrena otro día de tu rutina solo por esa fecha, sin modificarla.
 - **Sin peso / Con peso:** en dominadas, fondos, flexiones y parecidos.
 - **Botones con iconos** al entrenar: cambiar, saltar, cómo se hace y deshacer.
