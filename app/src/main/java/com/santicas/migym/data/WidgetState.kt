@@ -22,7 +22,7 @@ fun widgetState(data: AppData, today: LocalDate): WidgetState {
     val logs = data.logs.filter { it.date == date }
     // Se puede entrenar el día de otra fecha: manda lo último que se registró hoy
     val trained = logs.lastOrNull()?.let { log -> days.indexOfFirst { d -> d.items.any { it.uid == log.itemUid } } } ?: -1
-    val index = if (trained >= 0) trained else weekday
+    val index = data.dayChanges[date] ?: if (trained >= 0) trained else weekday
     val day = days[index]
     val pending = day.items.any { item ->
         logs.count { it.itemUid == item.uid } < item.sets && "$date|${item.uid}" !in data.skipped
@@ -35,7 +35,7 @@ fun widgetState(data: AppData, today: LocalDate): WidgetState {
     }
     val dates = data.logs.map { it.date }.toSet()
     return WidgetState(
-        kind, index, day, days[(weekday + 1) % 7], logs.size,
+        kind, index, day, days[data.dayFor(today.plusDays(1))], logs.size,
         List(7) { today.minusDays((weekday - it).toLong()).toString() in dates },
         days.count { it.items.isNotEmpty() },
     )

@@ -104,7 +104,7 @@ object Alerts {
             .setContentIntent(open(context, if (train) 2 else 0)).setAutoCancel(true)
             .setTimeoutAfter(12 * 3600_000L)
         if (train) {
-            builder.addAction(Notification.Action.Builder(null as Icon?, "Empezar", open(context, 2)).build())
+            builder.addAction(Notification.Action.Builder(null as Icon?, "Ver rutina", open(context, 2)).build())
         }
         manager(context).notify(if (morning) 1 else 2, builder.build())
     }
@@ -147,7 +147,7 @@ object Alerts {
             builder.setContentTitle("$name · ${sets.replaceFirstChar(Char::uppercase)}")
                 .setContentText(
                     if (last == null) "Meta: ${current.item.reps} reps"
-                    else "La vez pasada: ${formatWeight(last.weight)} ${last.unit} × ${last.reps}",
+                    else "La vez pasada: ${formatSet(last)}",
                 )
                 .setShowWhen(false)
         }
@@ -179,13 +179,13 @@ class AlertReceiver : BroadcastReceiver() {
     }
 }
 
-/** Ajustes de los avisos, al final de Inicio. */
+/** Ajustes de las notificaciones, al final de Inicio. */
 @Composable
 fun AlertsSettings() {
     val context = LocalContext.current
     var version by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxWidth()) {
-        Text("Avisos", fontWeight = FontWeight.Bold)
+        Text("Notificaciones", fontWeight = FontWeight.Bold)
         listOf("manana" to "Por la mañana", "entreno" to "Mientras entrenas", "noche" to "Por la noche").forEach { (key, label) ->
             key(version) {
                 var on by remember { mutableStateOf(Alerts.enabled(context, key)) }

@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.santicas.migym.data.Item
 import com.santicas.migym.data.Store
-import com.santicas.migym.data.widgetState
 import com.santicas.migym.widget.EXTRA_TAB
 import com.santicas.migym.widget.refreshWidgets
 import com.santicas.migym.library.Exercise
@@ -110,7 +109,7 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
         onPauseOrDispose {}
     }
     var routineDay by rememberSaveable { mutableIntStateOf(LocalDate.now().dayOfWeek.value - 1) }
-    var trainDay by rememberSaveable(today.toString()) { mutableIntStateOf(today.dayOfWeek.value - 1) }
+    val trainDay = store.data.dayFor(today)
     var started by rememberSaveable { mutableStateOf("") }
     // "" = cerrada, "browse" = ver, "add" = agregar, "swap:<item>" = cambiar
     var library by rememberSaveable { mutableStateOf("") }
@@ -146,18 +145,9 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
         library = ""
         if (tab == TAB_RESUME) {
             val key = Alerts.session(context)
-            val day = key.split("|").getOrNull(1)?.toIntOrNull()
-            if (key.startsWith("${LocalDate.now()}|") && day != null) {
-                trainDay = day
-                started = key
-            }
+            if (key.startsWith("${LocalDate.now()}|")) started = key
         }
-        if (tab == 2) {
-            // El play del widget entra directo al entrenamiento de hoy
-            val now = LocalDate.now()
-            trainDay = widgetState(store.data, now).dayIndex
-            started = "$now|$trainDay|${store.data.active}"
-        }
+        // Desde el widget o la notificación solo se abre la pestaña: empezar es con el botón de play
         pager.scrollToPage(minOf(tab, 2))
         onRequestDone()
     }
@@ -211,7 +201,7 @@ private fun App(store: Store, requested: Int?, onRequestDone: () -> Unit) {
                                     onAdd = { openLibrary("add") }, onLibrary = { openLibrary("browse") },
                                 )
                                 else -> TrainScreen(
-                                    store, byId, today, trainDay, { trainDay = it },
+                                    store, byId, today, trainDay, { day -> store.update { it.changeDay(today, day) } },
                                     started, { started = it },
                                     onSwap = { uid, current -> openLibrary("swap:$uid", current.zones.firstOrNull()) },
                                     onDetail = { detail = it },

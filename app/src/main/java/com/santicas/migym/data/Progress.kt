@@ -9,6 +9,18 @@ val weightSteps = mapOf("kg" to 2.5, "lb" to 5.0, "IF" to 10.0)
 fun formatWeight(value: Double): String =
     if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
 
+private val noWeightEquipment = setOf(
+    "none", "pull-up-bar", "parallel-bars", "parallettes", "bench", "incline-bench", "decline-bench", "wall",
+    "suspension-trainer", "step", "stability-ball", "plyo-box", "foam-roller", "towel", "doorway", "table",
+    "captains-chair", "roman-chair", "glute-ham-developer", "ab-wheel", "anchor", "post", "jump-rope",
+)
+
+/** Ejercicios que normalmente se hacen sin carga (dominadas, fondos, flexiones, abdominales...). */
+fun usesNoWeight(equipment: List<String>) = equipment.all { it in noWeightEquipment }
+
+fun formatSet(set: SetLog): String =
+    if (set.weight == 0.0) "Sin peso × ${set.reps}" else "${formatWeight(set.weight)} ${set.unit} × ${set.reps}"
+
 /** Mejor serie: más peso (menos si es asistida) y, a igual peso, más repeticiones. */
 fun best(sets: List<SetLog>, assisted: Boolean): SetLog =
     sets.maxWith(compareBy<SetLog> { if (assisted) -it.weight else it.weight }.thenBy { it.reps })

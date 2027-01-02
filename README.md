@@ -31,6 +31,14 @@ Android 8 o superior · En español · Funciona sin internet
 
 *Las capturas usan datos de ejemplo.*
 
+## Novedades
+
+- **Nueva pantalla para empezar:** el día de hoy, sus ejercicios pasando en grande y un botón de play. El entrenamiento solo arranca cuando tú lo tocas.
+- **Cambiar lo de hoy:** entrena otro día de tu rutina solo por esa fecha, sin modificarla.
+- **Sin peso / Con peso:** en dominadas, fondos, flexiones y parecidos.
+- **Botones con iconos** al entrenar: cambiar, saltar, cómo se hace y deshacer.
+- Los avisos ahora se llaman **Notificaciones**.
+
 ## Qué trae
 
 - **Tu rutina semanal:** de lunes a domingo, con los nombres que quieras. Puedes tener dos rutinas.
@@ -39,7 +47,7 @@ Android 8 o superior · En español · Funciona sin internet
 - **Descanso:** temporizador por ejercicio que avisa vibrando, sin sonido.
 - **Progreso:** músculos entrenados, avance por mes, récords y racha.
 - **415 ejercicios:** con ilustraciones y búsqueda en español o inglés.
-- **Avisos:** por la mañana lo que toca hoy, mientras entrenas la serie o el descanso, y por la noche lo de mañana. Sin sonido y se pueden apagar.
+- **Notificaciones:** por la mañana lo que toca hoy, mientras entrenas la serie o el descanso, y por la noche lo de mañana. Sin sonido y se pueden apagar.
 - **Música:** si Spotify está sonando, ves la canción y la controlas desde Entrenar. Requiere activar en Spotify **Reproducción → Mostrar lo que escuchas**.
 - **Copia de seguridad:** guardas tus datos en un archivo y los restauras cuando quieras.
 
@@ -58,7 +66,7 @@ Descárgala solo desde esta página.
 
 <p align="center"><img src="docs/widgets.png" width="60%" alt="Widgets de semana, hoy, entrenamiento terminado y músculos"></p>
 
-- **Hoy toca (2x2):** lo del día, con un botón para empezar. Al terminar cambia a blanco.
+- **Hoy toca (2x2):** lo del día, con un botón para abrirlo en la app. Al terminar cambia a blanco.
 - **Semana y hoy (2x4):** los días que has entrenado esta semana.
 - **Músculos (2x2):** lo que has trabajado en los últimos 7 días.
 

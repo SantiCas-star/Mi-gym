@@ -33,7 +33,7 @@ fun morningText(data: AppData, today: LocalDate, title: (Day) -> String, name: (
 /** Texto del aviso de la noche. */
 fun nightText(data: AppData, today: LocalDate, title: (Day) -> String): Pair<String, String>? {
     if (data.routine.days.all { it.items.isEmpty() }) return null
-    val tomorrow = data.routine.days[today.dayOfWeek.value % 7]
+    val tomorrow = data.routine.days[data.dayFor(today.plusDays(1))]
     return if (tomorrow.items.isEmpty()) "Mañana descansas" to "Recupérate bien"
     else "Mañana toca ${title(tomorrow)}" to exercises(tomorrow.items.size)
 }

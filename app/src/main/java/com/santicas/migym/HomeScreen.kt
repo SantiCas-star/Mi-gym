@@ -106,7 +106,7 @@ fun HomeScreen(store: Store, byId: Map<String, Exercise>, today: LocalDate, onSt
         recent.forEach {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
                 Text(name(it.exerciseId), Modifier.weight(1f))
-                Text("${formatWeight(it.weight)} ${it.unit} × ${it.reps}", color = Accent, fontWeight = FontWeight.ExtraBold)
+                Text(formatSet(it), color = Accent, fontWeight = FontWeight.ExtraBold)
             }
         }
     }
@@ -119,7 +119,7 @@ fun HomeScreen(store: Store, byId: Map<String, Exercise>, today: LocalDate, onSt
 @Composable
 private fun TodayCard(data: AppData, byId: Map<String, Exercise>, today: LocalDate, onStart: () -> Unit) = Card {
     val weekday = today.dayOfWeek.value - 1
-    val day = data.routine.days[weekday]
+    val day = data.routine.days[data.dayFor(today)]
     val dates = remember(data.logs) { data.logs.map { it.date }.toSet() }
     val days = streak(data, today)
 

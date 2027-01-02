@@ -38,4 +38,20 @@ class WidgetStateTest {
         assertEquals(Kind.REST, widgetState(data, monday.plusDays(2)).kind)
         assertEquals(Kind.EMPTY, widgetState(AppData(), monday).kind)
     }
+
+    @Test fun changingTodayDoesNotChangeTheRoutine() {
+        val changed = data.changeDay(monday, 1)
+        assertEquals("Pierna 1", widgetState(changed, monday).day.name)
+        assertEquals(data.routines, changed.routines)
+        assertEquals("Pechito 1", widgetState(changed, monday.plusWeeks(1)).day.name)
+        assertEquals(changed.dayChanges, fromJson(toJson(changed)).dayChanges)
+        assertEquals(emptyMap<String, Int>(), changed.changeDay(monday, 0).dayChanges)
+    }
+
+    @Test fun bodyweightExercisesAreDetectedByEquipment() {
+        assertEquals(true, usesNoWeight(listOf("pull-up-bar")))
+        assertEquals(true, usesNoWeight(listOf("none")))
+        assertEquals(false, usesNoWeight(listOf("bench", "barbell")))
+        assertEquals("Sin peso × 10", formatSet(log("a").copy(weight = 0.0)))
+    }
 }

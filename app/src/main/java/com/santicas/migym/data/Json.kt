@@ -24,6 +24,7 @@ fun toJson(d: AppData): String = JSONObject()
     .put("swaps", JSONObject().also { o -> d.swaps.forEach { (k, v) -> o.put(k, v) } })
     .put("skipped", array(d.skipped.toList()) { it })
     .put("assisted", JSONObject().also { o -> d.assisted.forEach { (k, v) -> o.put(k, v) } })
+    .put("dayChanges", JSONObject().also { o -> d.dayChanges.forEach { (k, v) -> o.put(k, v) } })
     .toString()
 
 /** Lanza una excepción si el texto no es un archivo de datos válido. */
@@ -32,6 +33,8 @@ fun fromJson(text: String): AppData {
     val swaps = o.getJSONObject("swaps")
     val skipped = o.getJSONArray("skipped")
     val assisted = o.getJSONObject("assisted")
+    // Los archivos de versiones anteriores no lo traen
+    val dayChanges = o.optJSONObject("dayChanges") ?: JSONObject()
     val data = AppData(
         active = o.getInt("active"),
         routines = o.getJSONArray("routines").mapObjects { r ->
@@ -49,6 +52,7 @@ fun fromJson(text: String): AppData {
         swaps = swaps.keys().asSequence().associateWith { swaps.getString(it) },
         skipped = List(skipped.length()) { skipped.getString(it) }.toSet(),
         assisted = assisted.keys().asSequence().associateWith { assisted.getBoolean(it) },
+        dayChanges = dayChanges.keys().asSequence().associateWith { dayChanges.getInt(it) }.filterValues { it in 0..6 },
     )
     require(data.active in data.routines.indices && data.routines.all { it.days.size == 7 })
     require(data.logs.all { it.unit in weightSteps })
